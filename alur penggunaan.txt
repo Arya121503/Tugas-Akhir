@@ -1,0 +1,27 @@
+menjadikan Airflow sebagai scheduler untuk proses training/update model (karena alurnya sudah ada dan hasilnya langsung dipakai oleh prediction_system.py).
+Hasil analisa code yang relevan
+- Training otomatis sudah ada di auto_model_trainer.py (menghasilkan artefak model bertimestamp: rental_price_model_YYYYMMDD_HHMMSS.pkl, scaler_..., features_..., encoders_..., metadata_...).
+- Runtime prediksi memakai prediction_system.py yang memang mencari model terbaru dari folder model/tanah dan model/bangunan.
+- Di Flask, endpoint upload CSV (app/routes_prediction.py -> /prediction/update_prediction_models) sudah memanggil auto-training dan reload model. Airflow cocok untuk versi “terjadwal/terkontrol” (mis. nightly training).
+Yang sudah aku tambahkan ke repo supaya bisa “nyambung” ke Airflow
+1. airflow_cli.py
+- CLI entrypoint yang aman dipanggil Airflow (tidak import Flask).
+- Menjalankan training via AutoModelTrainer.
+- Output 1 baris JSON (enak buat log Airflow).
+2. DAG Airflow: airflow/dags/projectta_model_update_dag.py
+- DAG projectta_model_update schedule @daily
+- Task BashOperator menjalankan: python -m ops.airflow_cli train_models
+- Pakai env PROJECT_DIR + set PYTHONPATH supaya import modul project jalan.
+3. Setup Docker Airflow (opsional tapi paling mudah di Windows)
+- airflow/docker-compose.yaml
+- airflow/Dockerfile + airflow/requirements-airflow.txt (install deps ML + libgomp1 untuk runtime xgboost/catboost)
+Cara pakai cepat (Docker)
+Jalankan dari folder airflow/:
+docker compose up --build airflow-init
+docker compose up
+Airflow UI: http://localhost:8080 (admin/admin), enable DAG projectta_model_update, lalu trigger.
+Cara pakai kalau kamu sudah punya Airflow sendiri
+- Copy airflow/dags/projectta_model_update_dag.py ke folder dags/ Airflow kamu.
+- Pastikan worker Airflow bisa akses folder project (mount/checkout) dan set PROJECT_DIR menunjuk ke root project.
+- Install dependency yang ada di airflow/requirements-airflow.txt pada environment Airflow.
+Kalau target kamu bukan hanya training (mis. Airflow juga harus auto-ambil CSV baru dari S3/Google Drive/DB, atau menjalankan batch prediction dan simpan ke DB), bilang sumber datanya dari mana dan output yang diinginkan disimpan ke mana, nanti DAG-nya aku sesuaikan.

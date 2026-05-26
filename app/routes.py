@@ -7,8 +7,6 @@ try:
 except ImportError:
     mysql = None
 from sqlalchemy import text
-from .data_processor import AssetDataProcessor, TanahDataProcessor
-from .database import Database
 # Prediction imports removed - to be rebuilt from scratch
 from .models_sqlalchemy import RentalAsset, RentalRequest
 from .models_rental_transaction import RentalTransaction
@@ -96,16 +94,16 @@ if mysql is None:
 
 main = Blueprint('main', __name__)
 
-data_processor = AssetDataProcessor()
-tanah_processor = TanahDataProcessor()
-
 @main.route('/')
 def index():
     if 'user_id' in session:
         if session.get('role') == 'admin':
             return redirect(url_for('main.admin_dashboard'))
         else:
-            return redirect(url_for('main.user_dashboard'))
+            # User mode removed - all users redirected to login
+            session.clear()
+            flash('Mode admin saja. Silakan login dengan akun admin.', 'info')
+            return redirect(url_for('main.login'))
     return render_template('index.html')
 
 @main.route('/login', methods=['GET', 'POST'])
@@ -118,6 +116,11 @@ def login():
         user = cur.fetchone()
 
         if user and check_password_hash(user[2], password):
+            # Only admin can login
+            if user[3] != 'admin':
+                flash('Akses ditolak. Hanya admin yang dapat login di mode ini.', 'error')
+                return render_template('login_register.html')
+            
             session['user_id'] = user[0]
             session['user_name'] = user[1]
             session['role'] = user[3]
@@ -127,12 +130,8 @@ def login():
             session['join_date'] = user[7].strftime('%d %B %Y') if user[7] else 'N/A'
             session['username'] = user[4]  # Use email as username display
 
-            if user[3] == 'admin':
-                flash('Login admin berhasil.', 'success')
-                return redirect(url_for('main.admin_dashboard'))
-            else:
-                flash('Login pengguna berhasil.', 'success')
-                return redirect(url_for('main.user_dashboard'))
+            flash('Login admin berhasil.', 'success')
+            return redirect(url_for('main.admin_dashboard'))
         else:
             flash('Email atau password salah.', 'error')
 
@@ -142,11 +141,16 @@ def login():
 @main.route('/register', methods=['GET', 'POST'])
 
 def register():
+    # Admin only - redirect non-admin users to login
+    if 'user_id' in session and session.get('role') != 'admin':
+        flash('Hanya admin yang dapat mendaftar user baru.', 'error')
+        return redirect(url_for('main.login'))
+    
     if request.method == 'POST':
         name = request.form['name']
         email = request.form['email']
         password = request.form['password']
-        role = request.form.get('role', 'pengguna')
+        role = request.form.get('role', 'admin')  # Default to admin
 
         cur = db.session.execute(text("SELECT id FROM users WHERE email = :email"), {'email': email})
         existing_user = cur.fetchone()
@@ -331,20 +335,6 @@ def admin_rental_assets():
                          stats_tanah=stats_tanah, 
                          stats_bangunan=stats_bangunan,
                          current_date=datetime.now().strftime('%d %B %Y, %H:%M'))
-
-@main.route('/user-dashboard')
-def user_dashboard():
-    if 'user_id' not in session:
-        flash('Silakan login terlebih dahulu.', 'error')
-        return redirect(url_for('main.login'))
-    
-    # Initialize empty lists since we removed harga_real feature
-    all_real_data = []
-    
-    # Sort by update date
-    all_real_data.sort(key=lambda x: x['updated_at'], reverse=True)
-
-    return render_template('dashboard_user.html', properties=all_real_data)
 
 @main.route('/logout')
 def logout_user():
@@ -1136,15 +1126,6 @@ def api_property_detail(property_id):
         'living_room': 'Ada'
     })
 
-@main.route('/api/statistics')
-def api_statistics():
-    stats = data_processor.get_statistics()
-    location_prices = data_processor.get_price_by_location()
-    return jsonify({
-        'locations': [loc for loc in stats.get('locations', [])],
-        'location_prices': [p for p in location_prices.values()]
-    })
-
 # API Prediksi removed - to be rebuilt from scratch
 
 # Prediksi routes removed - to be rebuilt from scratch
@@ -1155,113 +1136,7 @@ def api_statistics():
 
 # Edit and delete prediction routes removed - to be rebuilt from scratch
 
-@main.route('/edit_profile', methods=['GET', 'POST'])
-def edit_profile():
-    """Route untuk edit profil user"""
-    if 'user_id' not in session:
-        flash('Silakan login terlebih dahulu.', 'error')
-        return redirect(url_for('main.login'))
-    
-    user_id = session['user_id']
-    
-    if request.method == 'POST':
-        try:
-            cur = mysql.connection.cursor()
-            
-            # Check if this is a password change request
-            if 'current_password' in request.form and request.form.get('current_password'):
-                # Handle password change
-                current_password = request.form.get('current_password')
-                new_password = request.form.get('new_password')
-                confirm_password = request.form.get('confirm_password')
-                
-                # Verify current password
-                cur.execute("SELECT password FROM users WHERE id = %s", (user_id,))
-                user_data = cur.fetchone()
-                
-                if not user_data or not check_password_hash(user_data[0], current_password):
-                    flash('Password saat ini tidak benar.', 'error')
-                    cur.close()
-                    return redirect(url_for('main.edit_profile'))
-                
-                # Validate new password
-                if new_password != confirm_password:
-                    flash('Konfirmasi password tidak cocok.', 'error')
-                    cur.close()
-                    return redirect(url_for('main.edit_profile'))
-                
-                if len(new_password) < 8:
-                    flash('Password baru harus minimal 8 karakter.', 'error')
-                    cur.close()
-                    return redirect(url_for('main.edit_profile'))
-                
-                # Update password
-                hashed_password = generate_password_hash(new_password)
-                cur.execute("UPDATE users SET password = %s WHERE id = %s", (hashed_password, user_id))
-                mysql.connection.commit()
-                flash('Password berhasil diubah!', 'success')
-                
-            else:
-                # Handle profile update
-                user_name = request.form.get('user_name')
-                email = request.form.get('email')
-                phone = request.form.get('phone')
-                address = request.form.get('address')
-                
-                # Check if email already exists for other users
-                cur.execute("SELECT id FROM users WHERE email = %s AND id != %s", (email, user_id))
-                if cur.fetchone():
-                    flash('Email sudah digunakan oleh user lain.', 'error')
-                    cur.close()
-                    return redirect(url_for('main.edit_profile'))
-                
-                # Update user profile
-                cur.execute("""
-                    UPDATE users 
-                    SET name = %s, email = %s, phone = %s, address = %s 
-                    WHERE id = %s
-                """, (user_name, email, phone, address, user_id))
-                mysql.connection.commit()
-                
-                # Update session data
-                session['user_name'] = user_name
-                session['user_email'] = email
-                session['user_phone'] = phone if phone else ''
-                session['user_address'] = address if address else ''
-                
-                flash('Profil berhasil diperbarui!', 'success')
-            
-            cur.close()
-            return redirect(url_for('main.edit_profile'))
-            
-        except Exception as e:
-            flash(f'Terjadi kesalahan: {str(e)}', 'error')
-            return redirect(url_for('main.edit_profile'))
-    
-    # GET request - load user data and show edit profile form
-    try:
-        cur = mysql.connection.cursor()
-        cur.execute("SELECT name, email, phone, address, updated_at FROM users WHERE id = %s", (user_id,))
-        user_data = cur.fetchone()
-        cur.close()
-        
-        if user_data:
-            # Update session with current data
-            session['user_name'] = user_data[0]
-            session['user_email'] = user_data[1]
-            session['user_phone'] = user_data[2] if user_data[2] else ''
-            session['user_address'] = user_data[3] if user_data[3] else ''
-            session['join_date'] = user_data[4].strftime('%d %B %Y') if user_data[4] else 'N/A'
-            
-    except Exception as e:
-        flash(f'Terjadi kesalahan dalam memuat data: {str(e)}', 'error')
-    
-    return render_template('edit_profile.html')
-
-
-# Delete prediction API routes removed - to be rebuilt from scratch
-
-# Prediction routes removed - to be rebuilt from scratch
+# User profile routes removed - admin only mode
 
 @main.route('/manajemen-aset')
 def manajemen_aset():
@@ -1513,40 +1388,7 @@ def rental_request_action(request_id, action):
                 print(f"Error creating rental transaction: {str(e)}")
                 # Continue with the process even if transaction creation fails
             
-            # Remove this asset from all users' favorites
-            try:
-                from app.models_user_favorites import UserFavorite
-                from app.models_user_notification import UserNotification
-                
-                removed_count, affected_users = UserFavorite.remove_asset_from_all_favorites(
-                    asset_id=asset.id,
-                    asset_source='rental_assets'
-                )
-                print(f"Removed asset {asset.id} from {removed_count} users' favorites")
-                
-                # Notify affected users that their favorited asset has been rented
-                if affected_users:
-                    for user_id in affected_users:
-                        # Skip the user who rented the asset (they'll get a different notification)
-                        if user_id == rental_request.user_id:
-                            continue
-                            
-                        # Create notification about removed favorite
-                        favorite_notif = UserNotification(
-                            user_id=user_id,
-                            title='Aset Favorit Telah Disewa',
-                            message=f'Aset {asset.name} yang Anda simpan sebagai favorit telah disewa oleh pengguna lain dan telah dihapus dari daftar favorit Anda.',
-                            category='info',
-                            link_type='asset',
-                            link_id=asset.id
-                        )
-                        db.session.add(favorite_notif)
-                    
-                    # Commit notifications
-                    db.session.commit()
-                    print(f"Sent notifications to {len(affected_users)} users about rented favorite asset")
-            except Exception as e:
-                print(f"Error removing asset from favorites: {str(e)}")
+            # User favorite removal removed - admin only mode
             
             # Create notification for user
             user_notif_title = 'Pengajuan Sewa Disetujui'
@@ -1820,22 +1662,8 @@ def get_histori_count():
 # API untuk mendapatkan jumlah favorit
 @main.route('/favorit-count', methods=['GET'])
 def get_favorit_count():
-    if 'user_id' not in session:
-        return jsonify({'success': False, 'error': 'Not authenticated'}), 401
-
-    try:
-        from app.models_user_favorites import UserFavorite
-
-        # Count favorites for the current user
-        count = UserFavorite.query.filter_by(user_id=session['user_id']).count()
-
-        return jsonify({
-            'success': True,
-            'count': count
-        })
-    except Exception as e:
-        print(f"Error getting favorit count: {str(e)}")
-        return jsonify({'success': False, 'error': str(e)}), 500
+    # User favorite feature removed - admin only mode
+    return jsonify({'success': False, 'error': 'User feature not available'}), 403
 
 # Dataset update and model info routes removed - to be rebuilt from scratch
 
@@ -2168,7 +1996,7 @@ def model_updated_notification():
         
         # Reload prediction system to load new models
         try:
-            from prediction_system import prediction_system
+            from .prediction_system import prediction_system
             prediction_system.reload_models()
             print(f"🔄 Models reloaded successfully")
         except Exception as reload_error:

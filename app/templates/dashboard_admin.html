@@ -68,14 +68,6 @@
         z-index: 1051 !important;
       }
     </style>
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/notifications.css') }}"
-    />
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/admin_notifications.css') }}"
-    />
 
     <!-- Custom Telkom Color Scheme -->
     <link
@@ -113,37 +105,6 @@
         </div>
 
         <div class="navbar-right">
-          <!-- Notification Bell -->
-          <div class="notifications-container">
-            <div class="notification-icon" id="notificationBell">
-              <span class="material-icons-sharp">notifications</span>
-              <span class="notification-badge badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle d-none">0</span>
-            </div>
-            
-            <!-- Notification Dropdown -->
-            <div class="notification-dropdown d-none shadow" id="notificationDropdown">
-              <div class="notification-header">
-                <h6 class="m-0">Notifikasi</h6>
-                <button id="markAllNotificationsRead" class="btn btn-sm text-primary p-0">
-                  <i class="fas fa-check-double me-1"></i>Tandai Semua Dibaca
-                </button>
-              </div>
-              <div class="notification-body">
-                <div id="notificationsDropdownContent">
-                  <div class="text-center py-3">
-                    <div class="spinner-border spinner-border-sm text-primary" role="status">
-                      <span class="visually-hidden">Loading...</span>
-                    </div>
-                    <p class="mb-0 mt-2 text-muted small">Memuat notifikasi...</p>
-                  </div>
-                </div>
-              </div>
-              <div class="notification-footer">
-                <a href="#" class="text-primary">Lihat Semua Notifikasi</a>
-              </div>
-            </div>
-          </div>
-          
           <div class="dark-mode">
             <span class="material-icons-sharp active">light_mode</span>
             <span class="material-icons-sharp">dark_mode</span>
@@ -177,24 +138,9 @@
           </div>
 
           <div class="sidebar">
-            <a href="#" class="menu-link active" data-target="dashboard-home">
-              <span class="material-icons-sharp">dashboard</span>
-              <h3>Dashboard</h3>
-            </a>
-            <a href="#" class="menu-link" data-target="visualisasi">
-              <span class="material-icons-sharp">insights</span>
-              <h3>Visualisasi Data</h3>
-            </a>
-            <a href="#" class="menu-link" data-target="prediksi">
+            <a href="#" class="menu-link active" data-target="prediksi">
               <span class="material-icons-sharp">psychology</span>
               <h3>Prediksi Harga</h3>
-            </a>
-            
-            <!-- Prediksi features removed - to be rebuilt from scratch -->
-            
-            <a href="#" class="menu-link" data-target="sewakan_aset">
-              <span class="material-icons-sharp">real_estate_agent</span>
-              <h3>Sewakan Aset</h3>
             </a>
             
             <a href="{{ url_for('main.logout_user') }}" onclick="return confirm('Apakah Anda yakin ingin logout?')">
@@ -207,420 +153,8 @@
 
       <!-- MAIN CONTENT -->
       <main>
-        <!-- Dashboard Utama -->
-        <section id="dashboard-home" class="content-section active">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-            <h1>Dashboard Utama Admin</h1>
-            <div class="d-flex align-items-center gap-2">
-              <span id="apiStatusIndicator" class="api-status-badge badge bg-warning" data-protected-api="true">
-                <i class="fas fa-spinner fa-spin me-1"></i>Memuat Data API...
-              </span>
-              <span class="text-muted small">
-                Data Real-time dari Database
-                <div id="lastUpdated" class="text-muted" style="font-size: 0.7em;"></div>
-              </span>
-            </div>
-          </div>
-          <p class="text-muted mb-4">
-            Pantau performa bisnis rental properti secara real-time dengan data terkini
-          </p>
-
-          <!-- Statistik Utama -->
-          <div class="row g-4 mb-4">
-              <!-- Operational KPIs for Visualization -->
-              <div class="col-md-3 col-sm-6">
-                <div class="card text-center shadow-sm border-0 h-100">
-                  <div class="card-body">
-                    <i class="fas fa-home text-primary mb-2 display-6" style="color: rgb(220, 20, 60);"></i>
-                    <h4 id="vizTotalAssets" class="text-primary" style="color: rgb(220, 20, 60);">
-                      {{ stats.total_assets if stats else 0 }}
-                    </h4>
-                    <small class="text-muted">Total Aset Terdaftar</small>
-                    <div class="mt-2">
-                      <span id="vizActiveAssetsCount" class="badge bg-success d-none">{{ stats.available_assets if stats else 0 }} Aktif</span>
-                      <span id="vizRentedAssetsCount" class="badge bg-info d-none">{{ stats.rented_assets if stats else 0 }} Tersewa</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="col-md-3 col-sm-6">
-                <div class="card text-center shadow-sm border-0 h-100">
-                  <div class="card-body">
-                    <i class="fas fa-percentage text-success mb-2 display-6"></i>
-                    <h4 id="vizOccupancyRate" class="text-success">
-                      {{ (stats.occupancy_rate|round(1) if stats and stats.occupancy_rate else 0) }}%
-                    </h4>
-                    <small class="text-muted">Rasio Okupansi</small>
-                    <div class="progress mt-2" style="height: 8px;">
-                      <div id="vizOccupancyProgress" class="progress-bar bg-success" 
-                           style="width: 0%;" 
-                           aria-valuenow="0" 
-                           data-initial-value="{{ (stats.occupancy_rate if stats and stats.occupancy_rate else 0) }}"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Financial KPIs for Visualization -->
-              <div class="col-md-3 col-sm-6">
-                <div class="card text-center shadow-sm border-0 h-100">
-                  <div class="card-body">
-                    <i class="fas fa-coins text-warning mb-2 display-6"></i>
-                    <h4 id="vizMonthlyRevenue" class="text-warning">
-                      Rp {{ "{:,.0f}".format(stats.monthly_revenue if stats and stats.monthly_revenue else 0) }}
-                    </h4>
-                    <small class="text-muted">Pendapatan Bulanan</small>
-                    <div class="mt-2">
-                      <span id="vizRevenueGrowth" class="badge bg-success d-none">+{{ stats.revenue_growth if stats else 0 }}% MoM</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="col-md-3 col-sm-6">
-                <div class="card text-center shadow-sm border-0 h-100">
-                  <div class="card-body">
-                    <i class="fas fa-chart-line text-danger mb-2 display-6"></i>
-                    <h4 id="vizAvgRentalPrice" class="text-danger">
-                      Rp {{ "{:,.0f}".format(stats.avg_rental_price if stats and stats.avg_rental_price else 0) }}
-                    </h4>
-                    <small class="text-muted">Harga Sewa Rata-rata</small>
-                    <div class="mt-2">
-                      <span id="vizPriceRange" class="badge bg-warning d-none">
-                        Rp {{ "{:,.0f}".format(stats.min_price if stats and stats.min_price else 0) }} - 
-                        Rp {{ "{:,.0f}".format(stats.max_price if stats and stats.max_price else 0) }}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="row g-4 mb-4">
-              <div class="col-md-3 col-sm-6">
-                <div class="card text-center shadow-sm border-0 h-100">
-                  <div class="card-body">
-                    <i class="fas fa-users text-info mb-2 display-6"></i>
-                    <h4 id="vizActiveRenters" class="text-info">
-                      {{ stats.rented_assets if stats else 0 }}
-                    </h4>
-                    <small class="text-muted">Penyewa Aktif</small>
-                    <div class="mt-2">
-                      <span id="vizNewRentersThisMonth" class="badge bg-success d-none">+{{ stats.new_renters_this_month if stats else 0 }} Bulan Ini</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="col-md-3 col-sm-6">
-                <div class="card text-center shadow-sm border-0 h-100">
-                  <div class="card-body">
-                    <i class="fas fa-clock text-secondary mb-2 display-6"></i>
-                    <h4 id="vizAvgRentalDuration" class="text-secondary">
-                      <strong>{{ stats.avg_rental_duration if stats and stats.avg_rental_duration else 6 }} bulan</strong>
-                    </h4>
-                    <small class="text-muted">Durasi Sewa Rata-rata</small>
-                    <div class="mt-2">
-                      <span id="vizRetentionRate" class="badge bg-primary d-none">{{ "%.0f"|format(stats.retention_rate if stats and stats.retention_rate else 85) }}% Retensi</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 🛠️ Permintaan & Maintenance -->
-              <div class="col-md-3 col-sm-6">
-                <div class="card text-center shadow-sm border-0 h-100">
-                  <div class="card-body">
-                    <i class="fas fa-clipboard-list text-secondary mb-2 display-6"></i>
-                    <h4 id="vizPendingRequests" class="text-secondary">
-                      {{ stats.pending_requests if stats else 0 }}
-                    </h4>
-                    <small class="text-muted">Permintaan Pending</small>
-                    <div class="mt-2">
-                      <span id="vizApprovedRequests" class="badge bg-success d-none">{{ stats.approved_requests if stats else 0 }} Disetujui</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 📆 Jadwal & Renewal -->
-              <div class="col-md-3 col-sm-6">
-                <div class="card text-center shadow-sm border-0 h-100">
-                  <div class="card-body">
-                    <i class="fas fa-calendar-days text-warning mb-2 display-6"></i>
-                    <h4 id="vizExpiringContracts" class="text-warning">
-                      {{ stats.expiring_contracts if stats and stats.expiring_contracts else 3 }}
-                    </h4>
-                    <small class="text-muted">Kontrak Berakhir (30 Hari)</small>
-                    <div class="mt-2">
-                      <span id="vizRenewalRate" class="badge bg-info d-none">{{ "%.0f"|format(stats.renewal_rate if stats and stats.renewal_rate else 75) }}% Renewal</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-         
-
-        <!-- Visualisasi Data -->
-        <section id="visualisasi" class="content-section">
-          <div class="p-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <h1 class="fw-bold mb-0">
-                <i class="fas fa-chart-area me-2"></i>Visualisasi Data
-              </h1>
-            </div>
-            <p class="text-muted mb-4">
-              Analisis komprehensif operasional, finansial, dan performa bisnis property rental
-            </p>
-
-
-
-
-            <!-- 📊 2. Analisis Keuangan dan Penyewaan -->
-            <div class="row g-4 mb-4">
-              <!-- Revenue Trend Analysis -->
-              <div class="col-12">
-                <div class="card shadow-sm border-0">
-                  <div class="card-header bg-danger text-white">
-                    <h6 class="mb-0">
-                      <i class="fas fa-chart-line me-2"></i>Tren Aset & Permintaan Bulanan
-                    </h6>
-                  </div>
-                  <div class="card-body">
-                    <div class="row mb-3">
-                      <div class="col-md-4 text-center">
-                        <h5 id="totalAssetCount" class="text-success">0</h5>
-                        <small class="text-muted">Total Aset</small>
-                      </div>
-                      <div class="col-md-4 text-center">
-                        <h5 id="totalRequestsCount" class="text-info">0</h5>
-                        <small class="text-muted">Total Permintaan</small>
-                      </div>
-                      <div class="col-md-4 text-center">
-                        <h5 id="currentYear" class="text-warning">2025</h5>
-                        <small class="text-muted">Tahun Saat Ini</small>
-                      </div>
-                    </div>
-                    <canvas id="monthlyTrendsChart" height="300"></canvas>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 🏘️ 3. Status Properti & Lokasi Analysis -->
-            <div class="row g-4 mb-4">
-              <!-- Property Status Distribution -->
-              <div class="col-12">
-                <div class="card shadow-sm border-0">
-                  <div class="card-header bg-success text-white">
-                    <h6 class="mb-0">
-                      <i class="fas fa-chart-pie me-2"></i>Status Properti
-                    </h6>
-                  </div>
-                  <div class="card-body">
-                    <canvas id="statusChart" height="250"></canvas>
-                    <div class="row mt-3 text-center">
-                      <div class="col-6">
-                        <h6 id="availableStatusCount" class="text-success">100</h6>
-                        <small class="text-muted">Tersedia</small>
-                      </div>
-                      <div class="col-6">
-                        <h6 id="rentedStatusCount" class="text-primary">0</h6>
-                        <small class="text-muted">Tersewa</small>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 💰 4. Analisis Harga & Revenue -->
-            <div class="row g-4 mb-4">
-              <!-- Revenue Analysis -->
-              <div class="col-12">
-                <div class="card shadow-sm border-0">
-                  <div class="card-header bg-success text-white">
-                    <h6 class="mb-0">
-                      <i class="fas fa-coins me-2"></i>Analisis Pendapatan
-                    </h6>
-                  </div>
-                  <div class="card-body">
-                    <div class="row text-center mb-3">
-                      <div class="col-4">
-                        <h5 id="currentRevenue" class="text-primary">Rp 45.750.000</h5>
-                        <small class="text-muted">Revenue Aktif</small>
-                      </div>
-                      <div class="col-4">
-                        <h5 id="potentialRevenue" class="text-warning">Rp 52.400.000</h5>
-                        <small class="text-muted">Potensi Revenue</small>
-                      </div>
-                      <div class="col-4">
-                        <h5 id="utilizationRate" class="text-success">89.2%</h5>
-                        <small class="text-muted">Utilization Rate</small>
-                      </div>
-                    </div>
-                    <canvas id="revenueChart" height="200"></canvas>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-
-
-
-
-
-
-            <!-- 🔄 8. Export, Reporting & Automation -->
-            <div class="row g-4 mb-4">
-              <div class="col-12">
-                <div class="card shadow-sm border-0">
-                  <div class="card-header bg-success text-white">
-                    <h6 class="mb-0">
-                      <i class="fas fa-download me-2"></i>Advanced Export & Custom Reports
-                    </h6>
-                  </div>
-                  <div class="card-body">
-                    <div class="row g-3 mb-3">
-                      <div class="col-md-3">
-                        <button class="btn btn-outline-success w-100" onclick="exportReport('excel')">
-                          <i class="fas fa-file-excel me-2"></i>Excel Report
-                        </button>
-                      </div>
-                      <div class="col-md-3">
-                        <button class="btn btn-outline-danger w-100" onclick="exportReport('pdf')">
-                          <i class="fas fa-file-pdf me-2"></i>PDF Report
-                        </button>
-                      </div>
-                      <div class="col-md-3">
-                        <button class="btn btn-outline-primary w-100" onclick="exportReport('powerpoint')">
-                          <i class="fas fa-file-powerpoint me-2"></i>PowerPoint
-                        </button>
-                      </div>
-                      <div class="col-md-3">
-                        <button class="btn btn-outline-info w-100" onclick="exportReport('dashboard')">
-                          <i class="fas fa-image me-2"></i>Dashboard PNG
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 📊 Analisis Data dari Notebook Jupyter -->
-            <div class="row g-4 mb-4">
-              <div class="col-12">
-                <div class="card shadow-sm border-0">
-                  <div class="card-header bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
-                    <h5 class="mb-0">
-                      <i class="fas fa-flask me-2"></i>Analisis Data Real dari Jupyter Notebook
-                      <span class="badge bg-light text-dark ms-2">2,000 Properties Analyzed</span>
-                    </h5>
-                  </div>
-                  <div class="card-body">
-                    <div class="row">
-                      <!-- Real Property Distribution -->
-                      <div class="col-md-3">
-                        <div class="card border-0 shadow-sm h-100">
-                          <div class="card-header bg-info text-white text-center">
-                            <h6 class="mb-0">Distribusi Properti</h6>
-                          </div>
-                          <div class="card-body">
-                            <canvas id="notebookPropertyChart" height="200"></canvas>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <!-- Top Kecamatan Analysis -->
-                      <div class="col-md-5">
-                        <div class="card border-0 shadow-sm h-100">
-                          <div class="card-header bg-success text-white text-center">
-                            <h6 class="mb-0">Top Kecamatan (Real Data)</h6>
-                          </div>
-                          <div class="card-body">
-                            <canvas id="notebookKecamatanChart" height="200"></canvas>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <!-- Price Distribution Analysis -->
-                      <div class="col-md-4">
-                        <div class="card border-0 shadow-sm h-100">
-                          <div class="card-header bg-warning text-dark text-center">
-                            <h6 class="mb-0">Distribusi Range Harga</h6>
-                          </div>
-                          <div class="card-body">
-                            <canvas id="notebookPriceChart" height="200"></canvas>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div class="row mt-4">
-                      <!-- Revenue Projection -->
-                      <div class="col-md-8">
-                        <div class="card border-0 shadow-sm">
-                          <div class="card-header bg-danger text-white text-center">
-                            <h6 class="mb-0">Proyeksi Revenue Bulanan (Berdasarkan Analisis Real)</h6>
-                          </div>
-                          <div class="card-body">
-                            <canvas id="notebookRevenueChart" height="250"></canvas>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <!-- Key Statistics from Notebook -->
-                      <div class="col-md-4">
-                        <div class="card border-0 shadow-sm">
-                          <div class="card-header bg-secondary text-white text-center">
-                            <h6 class="mb-0">Statistik Kunci</h6>
-                          </div>
-                          <div class="card-body">
-                            <div class="row text-center">
-                              <div class="col-12 mb-3">
-                                <h5 class="text-primary">Rp 91.2M</h5>
-                                <small class="text-muted">Avg. Sewa Bangunan</small>
-                              </div>
-                              <div class="col-12 mb-3">
-                                <h5 class="text-success">Rp 47.3M</h5>
-                                <small class="text-muted">Avg. Sewa Tanah</small>
-                              </div>
-                              <div class="col-12 mb-3">
-                                <h5 class="text-warning">67</h5>
-                                <small class="text-muted">Properties di Genteng</small>
-                              </div>
-                              <div class="col-12">
-                                <h5 class="text-info">Rp 571M</h5>
-                                <small class="text-muted">Harga Maksimum</small>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div class="alert alert-success mt-3">
-                      <h6><i class="fas fa-info-circle me-2"></i>Info Analisis</h6>
-                      <p class="mb-0">Data ini diambil langsung dari analisis Jupyter Notebook yang memproses 2,000 properti real dari dataset bangunan dan tanah Surabaya. Analisis mencakup distribusi harga, lokasi terpopuler, dan proyeksi revenue berdasarkan data historis.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Status Message for Data Loading -->
-            <div id="visualization-message" class="alert alert-success text-center" style="display: none;">
-              <i class="fas fa-check-circle me-2"></i>Data visualisasi berhasil dimuat dengan data simulasi!
-            </div>
-
-          </div>
-        </section>
-
         <!-- Prediksi Harga Section -->
-        <section id="prediksi" class="content-section">
+        <section id="prediksi" class="content-section active">
           <div class="p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
               <h1 class="fw-bold mb-0">
@@ -652,6 +186,13 @@
                         data-bs-target="#model-update" type="button" role="tab" 
                         aria-controls="model-update" aria-selected="false">
                   <i class="fas fa-upload me-2"></i>Perbarui Model
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="model-monitoring-tab" data-bs-toggle="tab"
+                        data-bs-target="#model-monitoring" type="button" role="tab"
+                        aria-controls="model-monitoring" aria-selected="false">
+                  <i class="fas fa-chart-bar me-2"></i>Model Monitoring
                 </button>
               </li>
             </ul>
@@ -790,6 +331,12 @@
                       <div class="alert alert-success">
                         <h5><i class="fas fa-chart-line me-2"></i>Hasil Prediksi</h5>
                         <p class="mb-0">Estimasi harga sewa per bulan: <strong id="landPredictionValue"></strong></p>
+                        <div id="landConfidenceRange" class="mt-2" style="display:none;">
+                          <small class="text-muted">
+                            <i class="fas fa-arrows-alt-h me-1"></i>
+                            Rentang estimasi wajar: <strong id="landRangeLow"></strong> – <strong id="landRangeHigh"></strong>
+                          </small>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -927,6 +474,12 @@
                       <div class="alert alert-info">
                         <h5><i class="fas fa-chart-line me-2"></i>Hasil Prediksi</h5>
                         <p class="mb-0">Estimasi harga sewa per bulan: <strong id="buildingPredictionValue"></strong></p>
+                        <div id="buildingConfidenceRange" class="mt-2" style="display:none;">
+                          <small class="text-muted">
+                            <i class="fas fa-arrows-alt-h me-1"></i>
+                            Rentang estimasi wajar: <strong id="buildingRangeLow"></strong> – <strong id="buildingRangeHigh"></strong>
+                          </small>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1002,6 +555,63 @@
                         </button>
                       </div>
                     </form>
+
+                    <!-- Dataset Quality Validation -->
+                    <div class="card border-info mt-4">
+                      <div class="card-header bg-info text-white">
+                        <h6 class="mb-0"><i class="fas fa-clipboard-check me-2"></i>Validasi Kualitas Dataset</h6>
+                      </div>
+                      <div class="card-body">
+                        <p class="text-muted small mb-3">
+                          Cek kualitas CSV sebelum upload: kolom hilang, data kosong, outlier harga, kecamatan tidak dikenal.
+                        </p>
+                        <div class="row g-3">
+                          <div class="col-md-5">
+                            <select class="form-select form-select-sm" id="validateDatasetType">
+                              <option value="tanah">Dataset Tanah</option>
+                              <option value="bangunan">Dataset Bangunan</option>
+                            </select>
+                          </div>
+                          <div class="col-md-5">
+                            <input type="file" class="form-control form-control-sm" id="validateDatasetFile" accept=".csv">
+                          </div>
+                          <div class="col-md-2">
+                            <button type="button" class="btn btn-info btn-sm w-100" id="validateDatasetBtn">
+                              <i class="fas fa-search me-1"></i>Cek
+                            </button>
+                          </div>
+                        </div>
+                        <div id="validationResult" class="mt-3" style="display:none;"></div>
+                      </div>
+                    </div>
+
+                    <!-- Dataset Versioning -->
+                    <div class="card border-secondary mt-4">
+                      <div class="card-header bg-light">
+                        <h6 class="mb-0">Pilih Versi Dataset Untuk Training Ulang</h6>
+                      </div>
+                      <div class="card-body">
+                        <div class="row g-3">
+                          <div class="col-md-6">
+                            <label class="form-label" for="tanahDatasetVersionSelect">Versi Dataset Tanah</label>
+                            <select id="tanahDatasetVersionSelect" class="form-select"></select>
+                            <div id="tanahDatasetVersionsStatus" class="form-text text-muted"></div>
+                            <button type="button" id="setActiveTanahDatasetBtn" class="btn btn-outline-secondary btn-sm mt-2">Aktifkan Versi Tanah</button>
+                          </div>
+                          <div class="col-md-6">
+                            <label class="form-label" for="bangunanDatasetVersionSelect">Versi Dataset Bangunan</label>
+                            <select id="bangunanDatasetVersionSelect" class="form-select"></select>
+                            <div id="bangunanDatasetVersionsStatus" class="form-text text-muted"></div>
+                            <button type="button" id="setActiveBangunanDatasetBtn" class="btn btn-outline-secondary btn-sm mt-2">Aktifkan Versi Bangunan</button>
+                          </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-3">
+                          <button type="button" id="retrainModelsBtn" class="btn btn-secondary">Training Ulang Dari Dataset Aktif</button>
+                        </div>
+                        <div id="datasetVersionActionResult" class="form-text mt-2"></div>
+                      </div>
+                    </div>
                     
                     <!-- Update Progress -->
                     <div id="updateProgress" class="mt-4" style="display: none;">
@@ -1026,533 +636,53 @@
                   </div>
                 </div>
               </div>
+
+              <!-- ===== MODEL MONITORING TAB ===== -->
+              <div class="tab-pane fade" id="model-monitoring" role="tabpanel"
+                   aria-labelledby="model-monitoring-tab">
+                <div class="card shadow-sm border-0">
+                  <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                      <i class="fas fa-chart-bar me-2"></i>Model Monitoring &amp; Performa
+                    </h5>
+                    <button class="btn btn-sm btn-outline-light" id="refreshMonitoringBtn">
+                      <i class="fas fa-sync-alt me-1"></i>Refresh
+                    </button>
+                  </div>
+                  <div class="card-body">
+                    <div id="monitoringLoading" class="text-center py-4">
+                      <div class="spinner-border text-secondary" role="status"></div>
+                      <p class="mt-2 text-muted">Memuat data monitoring...</p>
+                    </div>
+                    <div id="monitoringContent" style="display:none;">
+
+                      <!-- Tanah Model -->
+                      <h6 class="fw-bold mb-3"><i class="fas fa-map text-success me-2"></i>Model Tanah</h6>
+                      <div id="monitoringTanah">
+                        <p class="text-muted">Data tidak tersedia</p>
+                      </div>
+
+                      <hr class="my-4">
+
+                      <!-- Bangunan Model -->
+                      <h6 class="fw-bold mb-3"><i class="fas fa-building text-primary me-2"></i>Model Bangunan</h6>
+                      <div id="monitoringBangunan">
+                        <p class="text-muted">Data tidak tersedia</p>
+                      </div>
+
+                    </div>
+                    <div id="monitoringError" class="alert alert-danger" style="display:none;"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- ===== END MODEL MONITORING TAB ===== -->
+
             </div>
           </div>
         </section>
 
         <!-- Sewakan Aset -->
-        <section id="sewakan_aset" class="content-section">
-          <div class="p-4">
-            <h1 class="fw-bold mb-3">
-              <i class="fas fa-home me-2"></i>Sewakan Aset
-            </h1>
-            <p class="text-muted mb-4">Kelola aset yang tersedia untuk disewakan kepada pengguna</p>
-
-            <div class="card shadow-sm border-0">
-              <div class="card-body p-0">
-                <!-- Navigation Tabs -->
-                <ul class="nav nav-tabs" id="rentalAssetTabs" role="tablist">
-                  <li class="nav-item" role="presentation">
-                    <a class="nav-link active" id="available-assets-tab" data-bs-toggle="tab" href="#available-assets" role="tab">
-                      <i class="fas fa-home me-2"></i>Aset Tersedia
-                    </a>
-                  </li>
-                  <li class="nav-item" role="presentation">
-                    <a class="nav-link" id="rental-requests-tab" data-bs-toggle="tab" href="#rental-requests" role="tab">
-                      <i class="fas fa-clock me-2"></i>Permintaan Sewa
-                      <span class="badge bg-danger ms-1" id="pendingRequestsBadge">0</span>
-                    </a>
-                  </li>
-                  <li class="nav-item" role="presentation">
-                    <a class="nav-link" id="rented-assets-tab" data-bs-toggle="tab" href="#rented-assets" role="tab">
-                      <i class="fas fa-handshake me-2"></i>Aset Disewakan
-                    </a>
-                  </li>
-                  <li class="nav-item" role="presentation">
-                    <a class="nav-link" id="add-rental-asset-tab" data-bs-toggle="tab" href="#add-rental-asset" role="tab">
-                      <i class="fas fa-plus me-2"></i>Tambah Aset
-                    </a>
-                  </li>
-                </ul>
-                
-                <!-- Tab Content -->
-                <div class="tab-content p-4" id="rentalAssetTabsContent">
-                  <!-- Available Assets Tab -->
-                  <div class="tab-pane fade show active" id="available-assets" role="tabpanel">
-                    <!-- Search and Filter Controls -->
-                    <div class="row mb-4">
-                      <div class="col-md-6">
-                        <div class="input-group">
-                          <input type="text" class="form-control" id="searchAvailableAssets" placeholder="Cari berdasarkan nama, lokasi, atau jenis...">
-                          <button class="btn btn-primary" type="button">
-                            <i class="fas fa-search"></i>
-                          </button>
-                        </div>
-                      </div>
-                      <div class="col-md-3">
-                        <select class="form-select" id="filterAssetType">
-                          <option value="all">Semua Jenis</option>
-                          <option value="tanah">Tanah</option>
-                          <option value="bangunan">Bangunan + Tanah</option>
-                        </select>
-                      </div>
-                      <div class="col-md-3">
-                        <select class="form-select" id="sortAssets">
-                          <option value="newest">Terbaru</option>
-                          <option value="price-asc">Harga: Rendah ke Tinggi</option>
-                          <option value="price-desc">Harga: Tinggi ke Rendah</option>
-                          <option value="name-asc">Nama: A-Z</option>
-                        </select>
-                      </div>
-                    </div>
-                    
-                    <!-- Assets List -->
-                    <div class="table-responsive">
-                      <table class="table table-hover">
-                        <thead class="table-light">
-                          <tr>
-                            <th>Nama Aset</th>
-                            <th>Jenis</th>
-                            <th>Lokasi</th>
-                            <th>Ukuran</th>
-                            <th>Harga Sewa (Bulanan)</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                          </tr>
-                        </thead>
-                        <tbody id="availableAssetsList">
-                          <!-- Data akan dimuat secara dinamis melalui JavaScript -->
-                          <tr id="loadingAssets">
-                            <td colspan="7" class="text-center py-4">
-                              <div class="spinner-border text-primary" role="status">
-                                <span class="visually-hidden">Loading...</span>
-                              </div>
-                              <div class="mt-2">Memuat data aset...</div>
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                    
-                    <!-- Pagination -->
-                    <div class="d-flex justify-content-between align-items-center mt-3">
-                      <div>Menampilkan <span id="currentAssetCount">0</span> dari <span id="totalAssetsAvailable">0</span> aset</div>
-                      <nav>
-                        <ul class="pagination pagination-sm" id="assetPagination">
-                          <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
-                          <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                          <li class="page-item disabled"><a class="page-link" href="#">Next</a></li>
-                        </ul>
-                      </nav>
-                    </div>
-                  </div>
-                  
-                  <!-- Rental Requests Tab -->
-                  <div class="tab-pane fade" id="rental-requests" role="tabpanel">
-                    <!-- Search and Filter Controls -->
-                    <div class="row mb-4">
-                      <div class="col-md-6">
-                        <div class="input-group">
-                          <input type="text" class="form-control" id="searchRentalRequests" placeholder="Cari berdasarkan nama pemohon, aset, atau jenis...">
-                          <button class="btn btn-primary" type="button">
-                            <i class="fas fa-search"></i>
-                          </button>
-                        </div>
-                      </div>
-                      <div class="col-md-3">
-                        <select class="form-select" id="filterRequestStatus">
-                          <option value="all">Semua Status</option>
-                          <option value="pending" selected>Menunggu Persetujuan</option>
-                          <option value="approved">Disetujui</option>
-                          <option value="rejected">Ditolak</option>
-                        </select>
-                      </div>
-                      <div class="col-md-3">
-                        <select class="form-select" id="sortRequests">
-                          <option value="newest">Terbaru</option>
-                          <option value="oldest">Terlama</option>
-                          <option value="asset-name">Nama Aset</option>
-                          <option value="tenant-name">Nama Pemohon</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <!-- Status Summary Cards -->
-                    <div class="row mb-4">
-                      <div class="col-md-3">
-                        <div class="card border-warning">
-                          <div class="card-body text-center">
-                            <i class="fas fa-clock text-warning mb-2" style="font-size: 2rem;"></i>
-                            <h4 class="text-warning" id="pendingRequestsCount">
-                              <div class="spinner-border spinner-border-sm text-warning" role="status">
-                                <span class="visually-hidden">Loading...</span>
-                              </div>
-                            </h4>
-                            <small class="text-muted">Menunggu Persetujuan</small>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-md-3">
-                        <div class="card border-success">
-                          <div class="card-body text-center">
-                            <i class="fas fa-check-circle text-success mb-2" style="font-size: 2rem;"></i>
-                            <h4 class="text-success" id="approvedRequestsCount">
-                              <div class="spinner-border spinner-border-sm text-success" role="status">
-                                <span class="visually-hidden">Loading...</span>
-                              </div>
-                            </h4>
-                            <small class="text-muted">Disetujui</small>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-md-3">
-                        <div class="card border-danger">
-                          <div class="card-body text-center">
-                            <i class="fas fa-times-circle text-danger mb-2" style="font-size: 2rem;"></i>
-                            <h4 class="text-danger" id="rejectedRequestsCount">
-                              <div class="spinner-border spinner-border-sm text-danger" role="status">
-                                <span class="visually-hidden">Loading...</span>
-                              </div>
-                            </h4>
-                            <small class="text-muted">Ditolak</small>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-md-3">
-                        <div class="card border-info">
-                          <div class="card-body text-center">
-                            <i class="fas fa-list text-info mb-2" style="font-size: 2rem;"></i>
-                            <h4 class="text-info" id="totalRequestsCountCard">
-                              <div class="spinner-border spinner-border-sm text-info" role="status">
-                                <span class="visually-hidden">Loading...</span>
-                              </div>
-                            </h4>
-                            <small class="text-muted">Total Permintaan</small>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <!-- Rental Requests List -->
-                    <div class="table-responsive">
-                      <table class="table table-hover">
-                        <thead class="table-light">
-                          <tr>
-                            <th>ID Request</th>
-                            <th>Pemohon</th>
-                            <th>Aset</th>
-                            <th>Jenis</th>
-                            <th>Durasi</th>
-                            <th>Tanggal Mulai</th>
-                            <th>Total Biaya</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                          </tr>
-                        </thead>
-                        <tbody id="rentalRequestsList">
-                          <!-- Dynamic rental requests will be loaded here -->
-                          <tr id="loadingRentalRequests">
-                            <td colspan="9" class="text-center py-4">
-                              <div class="spinner-border text-primary" role="status">
-                                <span class="visually-hidden">Loading...</span>
-                              </div>
-                              <div class="mt-2">Memuat permintaan sewa...</div>
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-
-                    <!-- Bulk Actions -->
-                    <div class="row mt-3">
-                      <div class="col-md-6">
-                        <div class="d-flex align-items-center gap-2">
-                          <input type="checkbox" class="form-check-input" id="selectAllRequests">
-                          <label for="selectAllRequests" class="form-check-label">Pilih Semua</label>
-                        </div>
-                      </div>
-                      <div class="col-md-6 text-end">
-                        <!-- Bulk action buttons removed - notifications are view-only -->
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <!-- Rented Assets Tab -->
-                  <div class="tab-pane fade" id="rented-assets" role="tabpanel">
-                    <!-- Search and Filter Controls -->
-                    <div class="row mb-4">
-                      <div class="col-md-5">
-                        <div class="input-group">
-                          <input type="text" class="form-control" id="searchRentedAssets" placeholder="Cari berdasarkan nama, penyewa, atau jenis...">
-                          <button class="btn btn-primary" type="button">
-                            <i class="fas fa-search"></i>
-                          </button>
-                        </div>
-                      </div>
-                      <div class="col-md-2">
-                        <select class="form-select" id="filterRentedAssetType">
-                          <option value="all">Semua Jenis</option>
-                          <option value="tanah">Tanah</option>
-                          <option value="bangunan">Bangunan + Tanah</option>
-                        </select>
-                      </div>
-                      <div class="col-md-2">
-                        <select class="form-select" id="sortRentedAssets">
-                          <option value="newest">Terbaru</option>
-                          <option value="end-date">Tanggal Berakhir</option>
-                          <option value="tenant-name">Nama Penyewa</option>
-                        </select>
-                      </div>
-                      <div class="col-md-3">
-                        <button class="btn btn-success" onclick="window.rentalAssetManager.loadRentedAssets()" type="button">
-                          <i class="fas fa-refresh"></i> Reload Data
-                        </button>
-                      </div>
-                    </div>
-                    
-                    <!-- Rented Assets List -->
-                    <div class="table-responsive">
-                      <table class="table table-hover">
-                        <thead class="table-light">
-                          <tr>
-                            <th>Nama Aset</th>
-                            <th>Jenis</th>
-                            <th>Penyewa</th>
-                            <th>Tanggal Mulai</th>
-                            <th>Tanggal Berakhir</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                          </tr>
-                        </thead>
-                        <tbody id="rentedAssetsList">
-                          <!-- Approved rentals will appear here after approval -->
-                          <tr id="noRentedAssets">
-                            <td colspan="7" class="text-center py-4">
-                              <i class="fas fa-info-circle text-muted mb-2" style="font-size: 2rem;"></i><br>
-                              Belum ada aset yang disewakan<br>
-                              <small class="text-muted">Aset akan muncul di sini setelah permintaan sewa disetujui</small>
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                  
-                  <!-- Add New Asset Tab -->
-                  <div class="tab-pane fade" id="add-rental-asset" role="tabpanel">
-                    <div class="row">
-                      <div class="col-md-8 mx-auto">
-                        <div class="card shadow-sm border-0">
-                          <div class="card-header bg-success text-white">
-                            <h5 class="mb-0">
-                              <i class="fas fa-plus-circle me-2"></i>Tambah Aset Untuk Disewakan
-                            </h5>
-                          </div>
-                          <div class="card-body">
-                            <form id="addRentalAssetForm">
-                              <div class="row mb-3">
-                                <div class="col-md-6">
-                                  <label for="assetName" class="form-label">Nama Aset</label>
-                                  <input type="text" class="form-control" id="assetName" name="asset_name" required>
-                                </div>
-                                <div class="col-md-6">
-                                  <label for="assetType" class="form-label">Jenis Aset</label>
-                                  <select class="form-select" id="assetType" name="asset_type" required>
-                                    <option value="">Pilih Jenis Aset</option>
-                                    <option value="tanah">Tanah</option>
-                                    <option value="bangunan">Bangunan + Tanah</option>
-                                  </select>
-                                </div>
-                              </div>
-                              
-                              <div class="row mb-3">
-                                <div class="col-md-6">
-                                  <label for="assetLocation" class="form-label">Lokasi (Kecamatan)</label>
-                                    <select class="form-select" id="assetLocation" name="location" required>
-                                      <option value="">Pilih Kecamatan</option>
-                                      <option value="Sukomanunggal">Sukomanunggal</option>
-                                      <option value="Tandes">Tandes</option>
-                                      <option value="Sawahan">Sawahan</option>
-                                      <option value="Krembangan">Krembangan</option>
-                                      <option value="Tambaksari">Tambaksari</option>
-                                      <option value="Wiyung">Wiyung</option>
-                                      <option value="Wonokromo">Wonokromo</option>
-                                      <option value="Kenjeran">Kenjeran</option>
-                                      <option value="Rungkut">Rungkut</option>
-                                      <option value="Semampir">Semampir</option>
-                                      <option value="Pakal">Pakal</option>
-                                      <option value="Gayungan">Gayungan</option>
-                                      <option value="Benowo">Benowo</option>
-                                      <option value="Sambikerep">Sambikerep</option>
-                                      <option value="Gunung Anyar">Gunung Anyar</option>
-                                      <option value="Lakarsantri">Lakarsantri</option>
-                                      <option value="Asemrowo">Asemrowo</option>
-                                      <!-- Tambahan Kecamatan -->
-                                      <option value="Bubutan">Bubutan</option>
-                                      <option value="Bulak">Bulak</option>
-                                      <option value="Dukuh Pakis">Dukuh Pakis</option>
-                                      <option value="Genteng">Genteng</option>
-                                      <option value="Gubeng">Gubeng</option>
-                                      <option value="Jambangan">Jambangan</option>
-                                      <option value="Karangpilang">Karangpilang</option>
-                                      <option value="Mulyorejo">Mulyorejo</option>
-                                      <option value="Pabean Cantian">Pabean Cantian</option>
-                                      <option value="Simokerto">Simokerto</option>
-                                      <option value="Sukolilo">Sukolilo</option>
-                                      <option value="Tegalsari">Tegalsari</option>
-                                      <option value="Tenggilis Mejoyo">Tenggilis Mejoyo</option>
-                                      <option value="Wonocolo">Wonocolo</option>
-                                    </select>
-
-                                </div>
-                                <div class="col-md-6">
-                                  <label for="assetAddress" class="form-label">Alamat Detail</label>
-                                  <input type="text" class="form-control" id="assetAddress" name="address" required>
-                                </div>
-                              </div>
-                              
-                              <div class="row mb-3">
-                                <div class="col-md-6">
-                                  <label for="landSize" class="form-label">Luas Tanah (m²)</label>
-                                  <input type="number" class="form-control" id="landSize" name="land_size" required>
-                                </div>
-                                <div class="col-md-6 building-field" style="display:none">
-                                  <label for="buildingSize" class="form-label">Luas Bangunan (m²)</label>
-                                  <input type="number" class="form-control" id="buildingSize" name="building_size">
-                                </div>
-                              </div>
-                              
-                              <div class="row mb-3 building-field" style="display:none">
-                                <div class="col-md-3">
-                                  <label for="numBedrooms" class="form-label">Jumlah Kamar Tidur</label>
-                                  <input type="number" class="form-control" id="numBedrooms" name="bedrooms">
-                                </div>
-                                <div class="col-md-3">
-                                  <label for="numBathrooms" class="form-label">Jumlah Kamar Mandi</label>
-                                  <input type="number" class="form-control" id="numBathrooms" name="bathrooms">
-                                </div>
-                                <div class="col-md-3">
-                                  <label for="numFloors" class="form-label">Jumlah Lantai</label>
-                                  <input type="number" class="form-control" id="numFloors" name="floors">
-                                </div>
-                                <div class="col-md-3">
-                                  <label for="powerCapacity" class="form-label">Daya Listrik (Watt)</label>
-                                  <input type="number" class="form-control" id="powerCapacity" name="daya_listrik">
-                                </div>
-                              </div>
-                              
-                              <div class="row mb-3">
-                                <div class="col-md-6">
-                                  <label for="njopValue" class="form-label">NJOP per m² (Rp)</label>
-                                  <input type="number" class="form-control" id="njopValue" name="njop_per_m2" required>
-                                </div>
-                                <div class="col-md-6">
-                                  <label for="rentalPrice" class="form-label">Harga Sewa Bulanan (Rp)</label>
-                                  <input type="number" class="form-control" id="rentalPrice" name="rental_price" required>
-                                </div>
-                              </div>
-                              
-                              <div class="row mb-3">
-                                <div class="col-md-6">
-                                  <label for="certificateType" class="form-label">Jenis Sertifikat</label>
-                                  <select class="form-select" id="certificateType" name="certificate" required>
-                                    <option value="">Pilih Sertifikat</option>
-                                    <option value="SHM">SHM - Sertifikat Hak Milik</option>
-                                    <option value="HGB">HGB - Hak Guna Bangunan</option>
-                                    <option value="Lainnya">Lainnya (PPJB,Girik,Adat,dll)</option>
-                                  </select>
-                                </div>
-                                <div class="col-md-6">
-                                  <label for="zoneType" class="form-label">Jenis Zona</label>
-                                  <select class="form-select" id="zoneType" name="zone_type" required>
-                                    <option value="">Pilih Jenis Zona</option>
-                                    <option value="Perumahan">Perumahan</option>
-                                    <option value="Komersial">Komersial</option>
-                                    <option value="Industri">Industri</option>
-                                  </select>
-                                </div>
-                              </div>
-                              
-                              <div class="row mb-3">
-                                <div class="col-md-12">
-                                  <label for="assetDescription" class="form-label">Deskripsi Aset</label>
-                                  <textarea class="form-control" id="assetDescription" name="description" rows="3" required></textarea>
-                                </div>
-                              </div>
-                              
-                              <!-- Status always set to available -->
-                              <input type="hidden" id="assetStatus" name="status" value="available">
-                              
-                              <div class="d-grid gap-2">
-                                <button type="submit" class="btn btn-success">
-                                  <i class="fas fa-save me-2"></i>Simpan Aset
-                                </button>
-                                <button type="reset" class="btn btn-outline-secondary">
-                                  <i class="fas fa-undo me-2"></i>Reset Form
-                                </button>
-                              </div>
-                            </form>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <!-- Asset Detail Modal -->
-            <div class="modal fade" id="assetDetailModal" tabindex="-1" aria-hidden="true">
-              <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                  <div class="modal-header bg-info text-white">
-                    <h5 class="modal-title">Detail Aset</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                  </div>
-                  <div class="modal-body">
-                    <div id="assetDetailContent">
-                      <!-- Asset details will be loaded here by JavaScript -->
-                    </div>
-                  </div>
-                  <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <!-- Edit Asset Modal -->
-            <div class="modal fade" id="editAssetModal" tabindex="-1" aria-hidden="true">
-              <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                  <div class="modal-header bg-warning text-dark">
-                    <h5 class="modal-title">Edit Aset</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                  </div>
-                  <div class="modal-body">
-                    <form id="editAssetForm">
-                      <!-- Edit asset form fields will be loaded here by JavaScript -->
-                    </form>
-                  </div>
-                  <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-warning" form="editAssetForm">Simpan Perubahan</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <!-- Delete Confirmation Modal -->
-            <div class="modal fade" id="deleteAssetModal" tabindex="-1" aria-hidden="true">
-              <div class="modal-dialog">
-                <div class="modal-content">
-                  <div class="modal-header bg-danger text-white">
-                    <h5 class="modal-title">Konfirmasi Hapus</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                  </div>
-                  <div class="modal-body">
-                    <p>Apakah Anda yakin ingin menghapus aset <strong id="deleteAssetName"></strong>?</p>
-                    <p class="text-danger">Tindakan ini tidak dapat dibatalkan.</p>
-                  </div>
-                  <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="button" class="btn btn-danger" id="confirmDeleteAsset">Hapus</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <!-- Sewakan Aset section removed - admin only mode -->
 
     <!-- Bootstrap Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -1652,19 +782,9 @@
     
     <!-- Prediction JavaScript removed - to be rebuilt from scratch -->
     
+    <!-- Sewakan Aset functions removed - admin only mode -->
+    
     <script>
-      // Sewakan Aset Functions
-      function viewAssetDetail(assetId) {
-        // Fetch asset details from API
-        fetch(`/api/rental-assets/${assetId}`)
-          .then(response => response.json())
-          .then(data => {
-            if (data.success) {
-              const asset = data.asset;
-              document.getElementById('assetDetailContent').innerHTML = `
-                <div class="row">
-                  <div class="col-md-6">
-                    <h6>Informasi Dasar</h6>
                     <table class="table table-sm">
                       <tr><td>Nama Aset:</td><td><strong>${asset.name}</strong></td></tr>
                       <tr><td>Jenis:</td><td>
@@ -4497,10 +3617,7 @@
       // THIRD DUPLICATE REMOVED - Only one handleRentalFormSubmit function remains
     </script>
     
-    <!-- Sewakan Aset JS -->
-    <script src="{{ url_for('static', filename='js/direct_asset_actions.js') }}?v=20250802140000"></script>
-    <script src="{{ url_for('static', filename='js/sewakan_aset_new.js') }}?v=20250802130000"></script>
-    
+    <!-- Sewakan Aset JS - removed for admin only mode -->
     <!-- Status Badge Fix Script -->
     <script src="{{ url_for('static', filename='js/status_badge_fix.js') }}?v=20250731145000"></script>
     
@@ -4878,6 +3995,12 @@
 
     <!-- Prediction Manager JavaScript -->
     <script src="{{ url_for('static', filename='js/prediction-manager.js') }}"></script>
+    
+    <!-- Model Monitoring Dashboard -->
+    <script src="{{ url_for('static', filename='js/model-monitoring.js') }}"></script>
+
+    <!-- Prediction Features: Confidence Range, Dataset Validation -->
+    <script src="{{ url_for('static', filename='js/prediction-features.js') }}"></script>
     
     <!-- NJOP Enhancement JavaScript -->
     <script src="{{ url_for('static', filename='js/njop-enhancement-v2.js') }}"></script>

@@ -1,0 +1,62 @@
+services:
+  mysql:
+    image: mysql:8.0
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_kp
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - projectta-net
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      SECRET_KEY: telkom-dashboard-secret
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root
+      MYSQL_DB: db_kp
+      FLASK_ENV: production
+      FLASK_DEBUG: "false"
+      PYTHONPATH: /app
+      # Airflow integration — set AIRFLOW_TRIGGER_ENABLED=true jika Airflow juga dijalankan
+      AIRFLOW_TRIGGER_ENABLED: "false"
+      AIRFLOW_TRIGGER_ONLY: "false"
+      AIRFLOW_BASE_URL: "http://airflow-webserver:8080"
+      AIRFLOW_USERNAME: "admin"
+      AIRFLOW_PASSWORD: "admin"
+      AIRFLOW_DAG_ID: "projectta_model_update"
+    ports:
+      - "5000:5000"
+    volumes:
+      # Persist datasets, models, dan uploads agar tidak hilang saat rebuild
+      - ./data:/app/data
+      - ./model:/app/model
+      - ./uploads:/app/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - projectta-net
+
+volumes:
+  mysql-data:
+
+networks:
+  projectta-net:
+    driver: bridge

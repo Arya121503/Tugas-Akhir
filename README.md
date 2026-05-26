@@ -39,33 +39,28 @@ Sistem web berbasis Flask untuk prediksi harga properti (tanah dan bangunan) men
 ## 📁 Struktur Proyek
 
 ```
-project_KP/
-├── app/                          # Aplikasi Flask utama
-│   ├── __init__.py              # Inisialisasi aplikasi
-│   ├── routes.py                # Route handlers
-│   ├── models.py                # Database models
-│   ├── database.py              # Konfigurasi database
-│   ├── data_processor.py        # Preprocessing data
-│   ├── prediction_models.py     # Model ML
-│   ├── static/                  # File statis (CSS, JS, images)
-│   │   ├── css/
-│   │   ├── js/
-│   │   └── img/
-│   └── templates/               # Template HTML
-├── data/                        # Dataset
-│   └── raw/                     # Data mentah
-├── ml_model/                    # Model tersimpan
-│   ├── catboost_model.pkl
-│   ├── xgboost_model.pkl
-│   ├── random_forest_model.pkl
-│   └── model_comparison.csv
-├── notebooks/                   # Jupyter notebooks
-├── instance/                    # Database files
-├── docs/                        # Dokumentasi
-├── archive/                     # File backup
-├── config.py                    # Konfigurasi aplikasi
-├── run.py                       # Entry point aplikasi
-└── requirements.txt             # Dependencies
+projectTA/
+├── app/                          # Aplikasi Flask
+│   ├── __init__.py
+│   ├── routes.py
+│   ├── routes_admin.py
+│   ├── routes_prediction.py
+│   ├── static/
+│   └── templates/
+├── ops/                          # MLOps helpers (dataset registry + Airflow CLI)
+│   ├── dataset_registry.py
+│   └── airflow_cli.py
+├── airflow/                       # Stack Airflow (terpisah)
+│   ├── dags/
+│   └── docker-compose.yaml
+├── data/
+│   ├── raw/
+│   └── datasets/                  # (runtime output) versioned + latest.csv
+├── model/                         # (runtime output) artefak model
+├── Dockerfile
+├── docker-compose.web.yaml
+├── run.py
+└── requirements.txt
 ```
 
 ## 🛠 Teknologi
@@ -73,7 +68,7 @@ project_KP/
 ### Backend
 - **Flask**: Web framework
 - **SQLAlchemy**: ORM database
-- **SQLite**: Database
+- **MySQL**: Database
 - **Pandas**: Data manipulation
 - **NumPy**: Numerical computing
 
@@ -121,10 +116,14 @@ python -c "from app import create_app, db; app = create_app(); app.app_context()
 ```
 
 ### 5. Setup Environment Variables
-Buat file `.env`:
+Buat file `.env` (opsional):
 ```env
 SECRET_KEY=your-secret-key-here
-DATABASE_URL=sqlite:///instance/telkom_assets.db
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
+MYSQL_USER=root
+MYSQL_PASSWORD=
+MYSQL_DB=db_kp
 FLASK_ENV=development
 ```
 
@@ -134,6 +133,57 @@ python run.py
 ```
 
 Aplikasi akan berjalan di `http://localhost:5000`
+
+## 🐳 Menjalankan Dengan Docker
+
+Jika Anda ingin menjalankan web app + MySQL tanpa setup manual:
+
+```bash
+docker compose -f docker-compose.web.yaml up --build
+```
+
+Web akan tersedia di `http://localhost:5000`.
+
+Catatan:
+- Data `./data`, `./model`, dan `./uploads` di-mount agar persist.
+- Untuk menjalankan Airflow, gunakan stack di folder `airflow/` (terpisah dari compose web).
+
+### Menjalankan Web + Airflow (Tetap Terpisah)
+
+1. Jalankan web:
+
+```bash
+docker compose -f docker-compose.web.yaml up --build
+```
+
+2. Di terminal lain, jalankan Airflow:
+
+```bash
+cd airflow
+docker compose up --build airflow-init
+docker compose up
+```
+
+Ports:
+- Web: `http://localhost:5000`
+- Airflow: `http://localhost:8080`
+
+Catatan:
+- Airflow DAG `projectta_model_update` akan training dari `data/datasets/<type>/latest.csv`.
+- Task ingest di DAG akan menjadi noop jika env `TANAH_DATASET_SOURCE` / `BANGUNAN_DATASET_SOURCE` tidak diset.
+
+### Trigger Airflow Dari Website (Opsional)
+
+Jika Anda ingin setelah upload dataset di website otomatis mentrigger DAG Airflow, set env berikut pada web:
+- `AIRFLOW_TRIGGER_ENABLED=true`
+- `AIRFLOW_BASE_URL=http://localhost:8080`
+- `AIRFLOW_USERNAME=admin`
+- `AIRFLOW_PASSWORD=admin`
+- `AIRFLOW_DAG_ID=projectta_model_update`
+
+Mode:
+- Default: website tetap training langsung, dan juga trigger Airflow (jika enabled).
+- Async (recommended): set `AIRFLOW_TRIGGER_ONLY=true` supaya website hanya ingest dataset + trigger Airflow (tidak blocking request upload).
 
 ## 📖 Penggunaan
 
@@ -307,3 +357,35 @@ Distributed under the MIT License. See `LICENSE` for more information.
 - 📋 **Deployment**: Planned
 
 **Last Updated**: 06 Juli 2025
+
+## 🪁 Apache Airflow Integration
+
+Repo ini sudah disiapkan agar proses training model bisa dijalankan terjadwal via Apache Airflow.
+
+Yang dijalankan Airflow:
+- `python -m ops.airflow_cli ingest_datasets`: memasukkan dataset tanah/bangunan ke folder versioned `data/datasets/<type>/` dan meng-update `latest.csv` + manifest `.json`.
+- `python -m ops.airflow_cli train_models`: menjalankan training memakai dataset `data/datasets/<type>/latest.csv` (fallback ke `data/raw/*.csv` kalau `latest.csv` belum ada) dan menyimpan artefak model ke `model/tanah` dan `model/bangunan`.
+- DAG: `airflow/dags/projectta_model_update_dag.py` (jadwal `@daily`).
+
+### Cara Menjalankan (Docker Compose)
+
+1. Pastikan Docker Desktop aktif.
+2. Dari folder `airflow/` jalankan:
+
+```bash
+docker compose up --build airflow-init
+docker compose up
+```
+
+3. Buka Airflow UI: `http://localhost:8080`
+4. Login default:
+- username: `admin`
+- password: `admin`
+5. Enable DAG `projectta_model_update` lalu Trigger manual atau tunggu schedule.
+
+Catatan:
+- Project ini di-mount ke container Airflow di `/opt/airflow/project`.
+- Kalau Anda ingin pakai path project berbeda, set env `PROJECT_DIR` pada `airflow/docker-compose.yaml`.
+- Kalau Anda ingin Airflow mengambil dataset dari lokasi lain, set env:
+  - `TANAH_DATASET_SOURCE=/path/ke/tanah.csv`
+  - `BANGUNAN_DATASET_SOURCE=/path/ke/bangunan.csv`

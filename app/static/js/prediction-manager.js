@@ -8,6 +8,161 @@ class PredictionManager {
         this.initializeForms();
         this.loadModelStatus();
         this.checkBackendStatus();
+        this.initializeDatasetVersioning();
+    }
+
+    async initializeDatasetVersioning() {
+        // Optional UI; only runs if elements exist.
+        await this.loadDatasetVersions('tanah');
+        await this.loadDatasetVersions('bangunan');
+
+        const setTanahBtn = document.getElementById('setActiveTanahDatasetBtn');
+        if (setTanahBtn) {
+            setTanahBtn.addEventListener('click', () => this.setActiveDataset('tanah'));
+        }
+
+        const setBangunanBtn = document.getElementById('setActiveBangunanDatasetBtn');
+        if (setBangunanBtn) {
+            setBangunanBtn.addEventListener('click', () => this.setActiveDataset('bangunan'));
+        }
+
+        const retrainBtn = document.getElementById('retrainModelsBtn');
+        if (retrainBtn) {
+            retrainBtn.addEventListener('click', () => this.retrainFromActiveDatasets());
+        }
+    }
+
+    async loadDatasetVersions(type) {
+        const selectEl = document.getElementById(`${type}DatasetVersionSelect`);
+        const statusEl = document.getElementById(`${type}DatasetVersionsStatus`);
+        if (!selectEl) return;
+
+        try {
+            if (statusEl) statusEl.textContent = 'Memuat daftar versi...';
+            const resp = await fetch(`/prediction/dataset_versions?type=${encodeURIComponent(type)}`);
+            const data = await resp.json();
+            if (!resp.ok || !data.success) {
+                throw new Error(data.error || 'Gagal memuat versi dataset');
+            }
+
+            const versions = data.versions || [];
+            const activeVersion = data.active && data.active.selected_version ? data.active.selected_version : '';
+            selectEl.innerHTML = '';
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = versions.length ? 'Pilih versi dataset...' : 'Belum ada versi dataset';
+            selectEl.appendChild(placeholder);
+
+            for (const item of versions) {
+                const opt = document.createElement('option');
+                opt.value = item.filename;
+                const ts = item.metadata && item.metadata.timestamp ? item.metadata.timestamp : '';
+                opt.textContent = ts ? `${item.filename} (${ts})` : item.filename;
+                selectEl.appendChild(opt);
+            }
+
+            if (activeVersion) {
+                // Preselect active version if it exists in options.
+                selectEl.value = activeVersion;
+            }
+
+            if (statusEl) {
+                statusEl.textContent = activeVersion
+                    ? `Versi tersedia: ${versions.length}. Aktif: ${activeVersion}`
+                    : `Versi tersedia: ${versions.length}. Aktif: (belum diset)`;
+            }
+        } catch (e) {
+            if (statusEl) statusEl.textContent = `Error: ${e.message}`;
+        }
+    }
+
+    async setActiveDataset(type) {
+        const selectEl = document.getElementById(`${type}DatasetVersionSelect`);
+        const resultEl = document.getElementById('datasetVersionActionResult');
+        if (!selectEl) return;
+
+        const version = selectEl.value;
+        if (!version) {
+            if (resultEl) resultEl.textContent = 'Pilih versi dataset terlebih dulu.';
+            return;
+        }
+
+        try {
+            if (resultEl) resultEl.textContent = `Mengaktifkan dataset ${type}...`;
+            const resp = await fetch('/prediction/set_active_dataset', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type, version })
+            });
+            const data = await resp.json();
+            if (!resp.ok || !data.success) {
+                throw new Error(data.error || 'Gagal mengaktifkan dataset');
+            }
+            if (resultEl) resultEl.textContent = `Dataset ${type} aktif: ${version}`;
+            // Refresh versions so UI reflects new active pointer.
+            setTimeout(() => this.loadDatasetVersions(type), 300);
+        } catch (e) {
+            if (resultEl) resultEl.textContent = `Error: ${e.message}`;
+        }
+    }
+
+    async retrainFromActiveDatasets() {
+        const resultEl = document.getElementById('datasetVersionActionResult');
+        const btn = document.getElementById('retrainModelsBtn');
+        const originalText = btn ? btn.innerHTML : '';
+
+        try {
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Training ulang...';
+            }
+            if (resultEl) {
+                resultEl.className = 'mt-2 alert alert-info';
+                resultEl.textContent = 'Memulai training dari dataset aktif (latest.csv)... Proses ini membutuhkan beberapa menit.';
+            }
+
+            const resp = await fetch('/prediction/train_models_from_active', { method: 'POST' });
+            const data = await resp.json();
+            if (!resp.ok || !data.success) {
+                throw new Error((data.error) || 'Training gagal');
+            }
+
+            let msg = data.message || 'Training selesai.';
+            if (data.models_trained && data.models_trained.length > 0) {
+                const details = data.models_trained.map(m => {
+                    const r2 = m.performance && m.performance.test_r2 !== undefined
+                        ? ` (R²: ${m.performance.test_r2.toFixed(4)})`
+                        : '';
+                    return `${m.model_type}${r2}`;
+                }).join(', ');
+                msg += ` Model: ${details}.`;
+            }
+            if (data.errors && data.errors.length > 0) {
+                msg += ` Peringatan: ${data.errors.join('; ')}`;
+            }
+
+            if (resultEl) {
+                resultEl.className = 'mt-2 alert alert-success';
+                resultEl.textContent = msg;
+            }
+
+            // Refresh model status cards
+            setTimeout(() => this.loadModelStatus(), 500);
+            // Refresh model monitoring data jika sudah pernah dibuka
+            if (window.ModelMonitoring) {
+                setTimeout(() => window.ModelMonitoring.load(), 800);
+            }
+        } catch (e) {
+            if (resultEl) {
+                resultEl.className = 'mt-2 alert alert-danger';
+                resultEl.textContent = `Error: ${e.message}`;
+            }
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
     }
 
     async checkBackendStatus() {
@@ -219,6 +374,11 @@ class PredictionManager {
                 this.showUpdateSuccess(progressDiv, resultDiv, data);
                 // Refresh model status
                 setTimeout(() => this.loadModelStatus(), 1000);
+                // Refresh dataset versions so the training dropdown reflects the newly uploaded data.
+                setTimeout(() => {
+                    this.loadDatasetVersions('tanah');
+                    this.loadDatasetVersions('bangunan');
+                }, 1000);
             } else {
                 throw new Error('Gagal memperbarui model');
             }
@@ -363,6 +523,14 @@ class PredictionManager {
         if (data.bangunan && !data.bangunan.error) {
             content += `<p class="mb-1"><strong>Model Bangunan:</strong> ${data.bangunan.message || 'Berhasil diperbarui'}</p>`;
         }
+
+        if (data.airflow) {
+            if (data.airflow.success) {
+                content += `<p class="mb-1"><strong>Airflow:</strong> Triggered (HTTP ${data.airflow.status})</p>`;
+            } else {
+                content += `<p class="mb-1"><strong>Airflow:</strong> Trigger gagal: ${data.airflow.error || 'Unknown error'}</p>`;
+            }
+        }
         
         document.getElementById('updateResultContent').innerHTML = content;
     }
@@ -397,21 +565,27 @@ class PredictionManager {
         const tanahStatus = document.getElementById('tanahModelStatus');
         if (tanahStatus) {
             if (stats.tanah && stats.tanah.available) {
+                const datasetInfo = stats.tanah.dataset_uploaded_at
+                    ? `<br>Dataset diperbarui: ${this.formatTimestamp(stats.tanah.dataset_uploaded_at)}`
+                    : '';
                 tanahStatus.innerHTML = `
                     <div class="text-success">
                         <i class="fas fa-check-circle me-2"></i>Model Tersedia
                     </div>
                     <small class="text-muted">
-                        Terakhir diperbarui: ${this.formatTimestamp(stats.tanah.last_updated)}
+                        Terakhir diperbarui: ${this.formatTimestamp(stats.tanah.last_updated)}${datasetInfo}
                     </small>
                 `;
             } else {
+                const datasetInfo = stats.tanah && stats.tanah.dataset_uploaded_at
+                    ? `<br>Dataset tersedia (${this.formatTimestamp(stats.tanah.dataset_uploaded_at)}), model belum dilatih`
+                    : 'Silakan upload data untuk melatih model';
                 tanahStatus.innerHTML = `
                     <div class="text-warning">
                         <i class="fas fa-exclamation-triangle me-2"></i>Model Tidak Tersedia
                     </div>
                     <small class="text-muted">
-                        Silakan upload data untuk melatih model
+                        ${datasetInfo}
                     </small>
                 `;
             }
@@ -421,21 +595,27 @@ class PredictionManager {
         const bangunanStatus = document.getElementById('bangunanModelStatus');
         if (bangunanStatus) {
             if (stats.bangunan && stats.bangunan.available) {
+                const datasetInfo = stats.bangunan.dataset_uploaded_at
+                    ? `<br>Dataset diperbarui: ${this.formatTimestamp(stats.bangunan.dataset_uploaded_at)}`
+                    : '';
                 bangunanStatus.innerHTML = `
                     <div class="text-success">
                         <i class="fas fa-check-circle me-2"></i>Model Tersedia
                     </div>
                     <small class="text-muted">
-                        Terakhir diperbarui: ${this.formatTimestamp(stats.bangunan.last_updated)}
+                        Terakhir diperbarui: ${this.formatTimestamp(stats.bangunan.last_updated)}${datasetInfo}
                     </small>
                 `;
             } else {
+                const datasetInfo = stats.bangunan && stats.bangunan.dataset_uploaded_at
+                    ? `<br>Dataset tersedia (${this.formatTimestamp(stats.bangunan.dataset_uploaded_at)}), model belum dilatih`
+                    : 'Silakan upload data untuk melatih model';
                 bangunanStatus.innerHTML = `
                     <div class="text-warning">
                         <i class="fas fa-exclamation-triangle me-2"></i>Model Tidak Tersedia
                     </div>
                     <small class="text-muted">
-                        Silakan upload data untuk melatih model
+                        ${datasetInfo}
                     </small>
                 `;
             }

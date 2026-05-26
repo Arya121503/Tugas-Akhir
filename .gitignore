@@ -26,3 +26,16 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.temp
+
+# Airflow local artifacts
+airflow/logs/
+airflow/plugins/
+
+# Versioned datasets and trained model artifacts are runtime outputs
+data/datasets/
+model/
+logs/
+catboost_info/
+data/raw/
+ops/legacy/
+

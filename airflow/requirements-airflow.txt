@@ -1,0 +1,8 @@
+# Dependencies untuk training model di Airflow tasks
+# Sesuai metodologi DSR: Random Forest, XGBoost, CatBoost, Voting Regressor
+pandas==2.3.1
+numpy==2.3.2
+scikit-learn==1.7.1
+xgboost==3.0.2
+catboost==1.2.8
+joblib==1.5.1

@@ -286,3 +286,99 @@ body{
     padding-top: 80px;
     overflow: hidden;
 }
+
+/* Simple Login Form - Admin Only */
+.container-login {
+    background-color: #fff;
+    color: #4D4D4D;
+    border-radius: 30px;
+    box-shadow: 0 5px 15px rgba(77, 77, 77, 0.3);
+    position: relative;
+    overflow: hidden;
+    width: 400px;
+    max-width: 100%;
+    min-height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.form-container-login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 0 40px;
+    width: 100%;
+    text-align: center;
+}
+
+.form-container-login form {
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    width: 100%;
+}
+
+.form-container-login h1 {
+    margin: 20px 0 10px;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.form-container-login span {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 20px;
+}
+
+.form-container-login input {
+    background-color: #eee;
+    border: none;
+    margin: 8px 0;
+    padding: 10px 15px;
+    font-size: 13px;
+    border-radius: 8px;
+    width: 100%;
+    outline: none;
+}
+
+.form-container-login button {
+    background-color: #E60012;
+    color: #fff;
+    font-size: 12px;
+    padding: 10px 45px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.form-container-login button:hover {
+    background-color: #d40010;
+    transform: translateY(-2px);
+    box-shadow: 0 3px 10px rgba(230, 0, 18, 0.3);
+}
+
+.logo-container-login {
+    position: absolute;
+    top: 15px;
+    z-index: 5;
+}
+
+.telkom-logo-login {
+    width: 60px;
+    height: auto;
+    opacity: 0.8;
+    transition: opacity 0.3s ease;
+}
+
+.telkom-logo-login:hover {
+    opacity: 1;
+}

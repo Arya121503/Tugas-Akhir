@@ -148,6 +148,13 @@
                                 <span class="input-group-text">Rp</span>
                                 <input type="number" class="form-control" id="rental_price" name="rental_price" min="0" required>
                             </div>
+                            <!-- Rekomendasi Harga ML -->
+                            <div class="mt-2">
+                              <button type="button" class="btn btn-outline-info btn-sm" id="checkPriceRecommendationBtn">
+                                <i class="fas fa-robot me-1"></i>Cek Rekomendasi Harga ML
+                              </button>
+                            </div>
+                            <div id="priceRecommendationResult" class="mt-2" style="display:none;"></div>
                         </div>
                     </div>
                     
@@ -660,4 +667,8 @@
         });
     }
 </script>
+
+<!-- Prediction Features: Rekomendasi Harga ML -->
+<script src="{{ url_for('static', filename='js/prediction-features.js') }}"></script>
+
 {% endblock %}

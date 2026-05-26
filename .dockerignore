@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtualenv
+.venv/
+venv/
+env/
+
+# Local env/secrets — env vars diset via docker-compose, bukan .env file
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# Logs / runtime
+logs/
+*.log
+
+# Git
+.git/
+
+# Notebooks / large artifacts (tidak dibutuhkan di container)
+notebooks/
+*.ipynb
+*.pdf
+*.xlsx
+
+# DB dumps/backups
+backups/
+Database/
+
+# Airflow folder (dijalankan terpisah)
+airflow/
+
+# catboost training info (tidak dibutuhkan di container)
+catboost_info/
