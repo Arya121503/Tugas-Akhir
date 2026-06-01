@@ -497,6 +497,7 @@ def model_monitoring():
                     perf = meta.get('performance', {})
                     comparison = meta.get('model_comparison', {})
                     data_info = meta.get('data_info', {})
+                    feat_imp = meta.get('feature_importance', [])
 
                     history.append({
                         'timestamp': ts,
@@ -508,6 +509,7 @@ def model_monitoring():
                             'rmse': round(perf.get('test_rmse', 0), 2),
                             'mape': round(perf.get('test_mape', 0) * 100, 2),  # convert to %
                         },
+                        'feature_importance': feat_imp,
                         'model_comparison': {
                             name: {
                                 'r2':   round(m.get('r2', 0), 4),

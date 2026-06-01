@@ -49,7 +49,6 @@ def create_app():
         try:
             from .models_sqlalchemy import RentalAsset, RentalRequest
             from .models_rental_transaction import RentalTransaction
-            from .models_user_notification import UserNotification
             
             # Try to create SQLAlchemy tables
             try:

@@ -24,12 +24,6 @@ Sistem web berbasis Flask untuk prediksi harga properti (tanah dan bangunan) men
 - **User Management**: Kelola akses pengguna
 - **Report Generation**: Generate laporan komprehensif
 
-### Dashboard User
-- **Prediksi Harga**: Input data properti untuk prediksi harga
-- **Riwayat Prediksi**: Lihat hasil prediksi sebelumnya
-- **Visualisasi**: Grafik dan chart hasil prediksi
-- **Profile Management**: Kelola profil pengguna
-
 ### Sistem Prediksi
 - **Multiple Models**: CatBoost, XGBoost, Random Forest
 - **Real-time Prediction**: Prediksi instan
@@ -75,6 +69,8 @@ projectTA/
 ### Machine Learning
 - **CatBoost**: Gradient boosting
 - **XGBoost**: Extreme gradient boosting
+- **Random Forest**: Ensemble learning
+- **Voting Regressor**:Voting
 - **Scikit-learn**: Random Forest & preprocessing
 - **Joblib**: Model serialization
 

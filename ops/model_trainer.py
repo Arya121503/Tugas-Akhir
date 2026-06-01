@@ -19,10 +19,15 @@ import os
 from datetime import datetime
 from pathlib import Path
 
+import sys
 import joblib
 import numpy as np
 import pandas as pd
 from catboost import CatBoostRegressor
+
+# Reconfigure stdout for Windows console emoji support
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
 from sklearn.ensemble import RandomForestRegressor, VotingRegressor
 from sklearn.metrics import (
     mean_absolute_error,
@@ -32,6 +37,7 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.inspection import permutation_importance
 import xgboost as xgb
 
 RANDOM_STATE = 42
@@ -274,6 +280,21 @@ class ModelTrainer:
             X_train_s, X_test_s, y_train, y_test
         )
 
+        print("  [importance] Menghitung Permutation Importance untuk tanah...")
+        perm_importance = permutation_importance(
+            voting_model, X_test_s, y_test, n_repeats=5, random_state=self.random_state
+        )
+        importances = perm_importance.importances_mean.tolist()
+
+        feature_importance_list = sorted(
+            [
+                {"feature": feat, "importance": float(max(0.0, imp))}
+                for feat, imp in zip(features, importances)
+            ],
+            key=lambda x: x["importance"],
+            reverse=True,
+        )
+
         metadata = {
             "model_info": {
                 "name":           "VotingRegressor_Tanah",
@@ -288,6 +309,7 @@ class ModelTrainer:
                 "test_mae":  best_metrics["mae"],
                 "test_rmse": best_metrics["rmse"],
             },
+            "feature_importance": feature_importance_list,
             # Perbandingan semua model untuk keperluan evaluasi / laporan
             "model_comparison": {
                 name: {
@@ -413,6 +435,21 @@ class ModelTrainer:
             X_train_s, X_test_s, y_train, y_test
         )
 
+        print("  [importance] Menghitung Permutation Importance untuk bangunan...")
+        perm_importance = permutation_importance(
+            voting_model, X_test_s, y_test, n_repeats=5, random_state=self.random_state
+        )
+        importances = perm_importance.importances_mean.tolist()
+
+        feature_importance_list = sorted(
+            [
+                {"feature": feat, "importance": float(max(0.0, imp))}
+                for feat, imp in zip(features, importances)
+            ],
+            key=lambda x: x["importance"],
+            reverse=True,
+        )
+
         metadata = {
             "model_info": {
                 "name":           "VotingRegressor_Bangunan",
@@ -426,6 +463,7 @@ class ModelTrainer:
                 "test_mae":  best_metrics["mae"],
                 "test_rmse": best_metrics["rmse"],
             },
+            "feature_importance": feature_importance_list,
             "model_comparison": {
                 name: {
                     "r2":   m["r2"],

@@ -24,7 +24,6 @@ projectTA/
 │   ├── airflow_trigger.py          # HTTP client untuk trigger Airflow DAG via REST API
 │   ├── models_sqlalchemy.py        # ORM model: RentalAsset, RentalRequest
 │   ├── models_rental_transaction.py
-│   ├── models_user_notification.py
 │   ├── static/                     # CSS, JS, data JSON (njop, population)
 │   └── templates/                  # Jinja2 HTML templates
 │
@@ -133,7 +132,6 @@ Sistem menggunakan **dua database** yang berbeda:
 | `rental_assets` | SQLAlchemy `db.create_all()` | Aset properti yang disewakan |
 | `rental_requests` | SQLAlchemy `db.create_all()` | Permintaan sewa dari pengguna |
 | `rental_transactions` | SQLAlchemy `db.create_all()` | Transaksi sewa aktif |
-| `user_notifications` | SQLAlchemy `db.create_all()` | Notifikasi pengguna |
 
 ---
 

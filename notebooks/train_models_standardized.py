@@ -10,13 +10,19 @@ import numpy as np
 import os
 import joblib
 import json
+import sys
 from datetime import datetime
 import warnings
 warnings.filterwarnings('ignore')
 
+# Reconfigure stdout for Windows console emoji support
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 # ML imports
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, LabelEncoder
+from sklearn.inspection import permutation_importance
 from sklearn.metrics import (
     mean_squared_error, 
     mean_absolute_error, 
@@ -150,9 +156,24 @@ class ProductionModelTrainer:
         # Save best model
         best_result = max(tanah_results, key=lambda x: x['R²'])
         best_model = tanah_models[best_result['Model']]
-        
-        self._save_model(best_model, scaler, features, best_result, 'tanah', target_col)
-        
+
+        print("   📊 Calculating Permutation Importance for tanah...")
+        perm_importance = permutation_importance(
+            best_model, X_test_scaled, y_test, n_repeats=5, random_state=RANDOM_STATE
+        )
+        importances = perm_importance.importances_mean.tolist()
+
+        feature_importance_list = sorted(
+            [
+                {"feature": feat, "importance": float(max(0.0, imp))}
+                for feat, imp in zip(features, importances)
+            ],
+            key=lambda x: x["importance"],
+            reverse=True,
+        )
+
+        self._save_model(best_model, scaler, features, best_result, 'tanah', target_col, feature_importance_list)
+
         return tanah_results
     
     def train_bangunan_model(self):
@@ -228,12 +249,27 @@ class ProductionModelTrainer:
         # Save best model
         best_result = max(bangunan_results, key=lambda x: x['R²'])
         best_model = bangunan_models[best_result['Model']]
-        
-        self._save_model(best_model, scaler, features, best_result, 'bangunan', target_col)
-        
+
+        print("   📊 Calculating Permutation Importance for bangunan...")
+        perm_importance = permutation_importance(
+            best_model, X_test_scaled, y_test, n_repeats=5, random_state=RANDOM_STATE
+        )
+        importances = perm_importance.importances_mean.tolist()
+
+        feature_importance_list = sorted(
+            [
+                {"feature": feat, "importance": float(max(0.0, imp))}
+                for feat, imp in zip(features, importances)
+            ],
+            key=lambda x: x["importance"],
+            reverse=True,
+        )
+
+        self._save_model(best_model, scaler, features, best_result, 'bangunan', target_col, feature_importance_list)
+
         return bangunan_results
     
-    def _save_model(self, model, scaler, features, results, dataset_type, target_col):
+    def _save_model(self, model, scaler, features, results, dataset_type, target_col, feature_importance=None):
         """Save model in production format"""
         
         # Create directory
@@ -260,6 +296,7 @@ class ProductionModelTrainer:
                 'mae': float(results['MAE']),
                 'rmse': float(results['RMSE'])
             },
+            'feature_importance': feature_importance or [],
             'data_split': {'train': 0.8, 'test': 0.2},
             'random_state': RANDOM_STATE
         }

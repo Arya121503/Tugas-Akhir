@@ -62,6 +62,109 @@
     voting:        '#6f42c1',
   };
 
+
+
+  function cleanFeatureName(name) {
+    let clean = name.toLowerCase();
+    if (clean.includes('njop')) return 'NJOP';
+    if (clean.includes('luas tanah')) return 'luas tanah';
+    if (clean.includes('luas bangunan')) return 'luas bangunan';
+    if (clean.includes('kepadatan_penduduk') || clean.includes('kepadatan penduduk')) return 'kepadatan penduduk';
+    if (clean.includes('aksesibilitas')) return 'aksesibilitas';
+    if (clean.includes('sertifikat')) return 'jenis sertifikat';
+    if (clean.includes('kecamatan')) return 'kecamatan';
+    if (clean.includes('jumlah lantai')) return 'jumlah lantai';
+    if (clean.includes('kondisi properti')) return 'kondisi properti';
+    if (clean.includes('jenis zona')) return 'jenis zona';
+    return name;
+  }
+
+  function generateInterpretation(modelType, featureImportance) {
+    if (!featureImportance || featureImportance.length < 2) return '';
+    
+    const sorted = [...featureImportance].sort((a, b) => b.importance - a.importance);
+    const f1 = cleanFeatureName(sorted[0].feature);
+    const f2 = cleanFeatureName(sorted[1].feature);
+    
+    let interpretation = '';
+    if (modelType.toLowerCase() === 'tanah') {
+      interpretation = `Pada model tanah, faktor paling berpengaruh adalah <strong>${f1}</strong> dan <strong>${f2}</strong>. Hal ini menunjukkan bahwa estimasi harga sewa sangat dipengaruhi oleh nilai dasar lokasi dan ukuran aset.`;
+    } else {
+      interpretation = `Pada model bangunan, faktor paling berpengaruh adalah <strong>${f1}</strong> dan <strong>${f2}</strong>. Hal ini menunjukkan bahwa estimasi harga sewa sangat dipengaruhi oleh luas bangunan fisik serta nilai dasar lokasi (NJOP) dan ukuran aset.`;
+    }
+    
+    return `
+      <div class="alert alert-info border-0 shadow-sm mt-3 d-flex align-items-start mb-0">
+        <div class="me-2 mt-1">
+          <i class="fas fa-lightbulb text-warning fs-5"></i>
+        </div>
+        <div>
+          <h6 class="alert-heading fw-bold mb-1" style="font-size:0.85rem;">Interpretasi Otomatis Model</h6>
+          <p class="mb-0 text-muted" style="font-size:0.75rem; line-height:1.35;">${interpretation}</p>
+        </div>
+      </div>
+    `;
+  }
+
+  function drawFeatureImportanceChart(canvasId, featImportance) {
+    if (!featImportance || featImportance.length === 0 || !window.Chart) return;
+    
+    const sorted = [...featImportance]
+      .sort((a, b) => b.importance - a.importance)
+      .slice(0, 10);
+      
+    const labels = sorted.map(x => x.feature);
+    const values = sorted.map(x => x.importance);
+    
+    const isTanah = canvasId.includes('Tanah');
+    const color = isTanah ? '#198754' : '#0d6efd';
+    
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return;
+    
+    if (window._monitoringCharts && window._monitoringCharts[canvasId]) {
+      window._monitoringCharts[canvasId].destroy();
+    }
+    if (!window._monitoringCharts) window._monitoringCharts = {};
+    
+    window._monitoringCharts[canvasId] = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Permutation Importance',
+          data: values,
+          backgroundColor: color + 'BB',
+          borderColor: color,
+          borderWidth: 1.5,
+          borderRadius: 4
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => ' Importance: ' + Number(ctx.raw).toFixed(4)
+            }
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            grid: { color: 'rgba(0,0,0,0.05)' }
+          },
+          y: {
+            grid: { display: false }
+          }
+        }
+      }
+    });
+  }
+
   // ─── Render helpers ─────────────────────────────────────────────────────────
 
   function renderMetricCards(perf) {
@@ -263,6 +366,10 @@
     const perf   = latest.performance;
     const info   = latest.data_info;
     const chartId = `monitoringChart_${modelType}`;
+    const featChartId = `featureImportanceChart_${modelType}`;
+
+    const featImportance = latest.feature_importance || [];
+    const hasFeatImportance = featImportance.length > 0;
 
     return `
       <!-- Info bar -->
@@ -280,7 +387,45 @@
       </div>
 
       ${renderMetricCards(perf)}
-      ${renderBarChart(chartId, latest.model_comparison)}
+
+      <div class="row g-4 mb-4">
+        <!-- Feature Importance Chart -->
+        <div class="col-12 col-lg-6">
+          <div class="card border border-light shadow-sm h-100">
+            <div class="card-body p-3">
+              <h6 class="fw-bold mb-3 text-secondary d-flex align-items-center">
+                <i class="fas fa-list-ol text-warning me-2"></i>Top 10 Faktor Paling Berpengaruh
+              </h6>
+              ${hasFeatImportance ? `
+                <div style="height:240px; position:relative;">
+                  <canvas id="${featChartId}"></canvas>
+                </div>
+                ${generateInterpretation(modelType, featImportance)}
+              ` : `
+                <div class="d-flex flex-column align-items-center justify-content-center border rounded bg-light p-4 text-center" style="height:240px;">
+                  <i class="fas fa-exclamation-circle text-muted fs-3 mb-2"></i>
+                  <p class="mb-0 text-muted small fw-semibold">Feature importance belum tersedia. Silakan retrain model.</p>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+
+        <!-- R2 Chart -->
+        <div class="col-12 col-lg-6">
+          <div class="card border border-light shadow-sm h-100">
+            <div class="card-body p-3">
+              <h6 class="fw-bold mb-3 text-secondary d-flex align-items-center">
+                <i class="fas fa-chart-bar text-primary me-2"></i>Visualisasi R² Score per Model
+              </h6>
+              <div style="height:240px; position:relative;">
+                <canvas id="${chartId}"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       ${renderComparisonTable(latest.model_comparison)}
       ${renderHistoryTable(typeData.history)}
     `;
@@ -324,9 +469,17 @@
       requestAnimationFrame(() => {
         if (mon.tanah && mon.tanah.latest) {
           drawBarChart('monitoringChart_Tanah', mon.tanah.latest.model_comparison);
+          const featImportance = mon.tanah.latest.feature_importance;
+          if (featImportance && featImportance.length > 0) {
+            drawFeatureImportanceChart('featureImportanceChart_Tanah', featImportance);
+          }
         }
         if (mon.bangunan && mon.bangunan.latest) {
           drawBarChart('monitoringChart_Bangunan', mon.bangunan.latest.model_comparison);
+          const featImportance = mon.bangunan.latest.feature_importance;
+          if (featImportance && featImportance.length > 0) {
+            drawFeatureImportanceChart('featureImportanceChart_Bangunan', featImportance);
+          }
         }
       });
 

@@ -1336,7 +1336,6 @@ def rental_request_action(request_id, action):
     try:
         from app import db
         from app.models_sqlalchemy import RentalRequest, RentalAsset, AdminNotification
-        from app.models_user_notification import UserNotification
         
         # Find rental request
         rental_request = RentalRequest.query.get(request_id)
@@ -1388,50 +1387,19 @@ def rental_request_action(request_id, action):
                 print(f"Error creating rental transaction: {str(e)}")
                 # Continue with the process even if transaction creation fails
             
-            # User favorite removal removed - admin only mode
-            
-            # Create notification for user
-            user_notif_title = 'Pengajuan Sewa Disetujui'
-            user_notif_message = f'Pengajuan sewa Anda untuk {asset.name} telah disetujui. Transaksi sewa telah dibuat dan Anda dapat melihat detailnya di menu Riwayat Sewa.'
         else:  # reject
             rental_request.status = 'rejected'
             asset.status = 'available'
             message = 'Rental request rejected successfully'
-            
-            # Create notification for user
-            user_notif_title = 'Pengajuan Sewa Ditolak'
-            user_notif_message = f'Maaf, pengajuan sewa Anda untuk {asset.name} telah ditolak. Silakan hubungi admin untuk informasi lebih lanjut.'
         
         # Add notes if provided
         notes = request.json.get('notes', '') if request.json else ''
         if notes:
             rental_request.admin_notes = notes
-            user_notif_message += f'\n\nCatatan: {notes}'
         
         # Save changes
         db.session.commit()
-        
-        # Send notification to user
-        try:
-            print(f"Creating notification for user_id: {rental_request.user_id}")
-            print(f"Notification title: {user_notif_title}")
-            print(f"Notification message: {user_notif_message}")
-            
-            user_notification = UserNotification(
-                user_id=rental_request.user_id,
-                title=user_notif_title,
-                message=user_notif_message,
-                related_type='rental_request',
-                related_id=rental_request.id
-            )
-            db.session.add(user_notification)
-            db.session.commit()
-            
-            print(f"Notification created successfully with ID: {user_notification.id}")
-        except Exception as notif_error:
-            print(f"Error creating notification: {str(notif_error)}")
-            # Continue with the process even if notification creation fails
-        
+
         return jsonify({
             'success': True,
             'message': message,
@@ -1470,110 +1438,9 @@ def admin_rental_requests():
     
     return render_template('admin_rental_requests.html')
 
-# User notification page endpoint has been removed as it's already in history
-
-@main.route('/api/user/notification/<int:notification_id>/mark-read', methods=['POST'])
-def mark_user_notification_read(notification_id):
-    if 'user_id' not in session:
-        return jsonify({'success': False, 'error': 'Not authenticated'}), 401
-    
-    try:
-        from .models_user_notification import UserNotification
-        
-        notification = UserNotification.query.filter_by(
-            id=notification_id, 
-            user_id=session['user_id']
-        ).first()
-        
-        if not notification:
-            return jsonify({'success': False, 'error': 'Notification not found'}), 404
-        
-        notification.is_read = True
-        db.session.commit()
-        
-        return jsonify({'success': True})
-    except Exception as e:
-        print(f"Error marking user notification as read: {str(e)}")
-        return jsonify({'success': False, 'error': str(e)}), 500
-
-@main.route('/api/user/notifications/mark-all-read', methods=['POST'])
-def mark_all_user_notifications_read():
-    if 'user_id' not in session:
-        return jsonify({'success': False, 'error': 'Not authenticated'}), 401
-    
-    try:
-        from .models_user_notification import UserNotification
-        
-        UserNotification.query.filter_by(
-            user_id=session['user_id'], 
-            is_read=False
-        ).update({'is_read': True})
-        
-        db.session.commit()
-        
-        return jsonify({'success': True})
-    except Exception as e:
-        print(f"Error marking all user notifications as read: {str(e)}")
-        return jsonify({'success': False, 'error': str(e)}), 500
-
 # Legacy predict-rental-price route removed - use /api/ml/predict/{type} instead
 
 # Rental insights generation function removed - to be rebuilt from scratch
-
-@main.route('/api/user/notifications', methods=['GET'])
-def get_user_notifications():
-    if 'user_id' not in session:
-        print(f"User not authenticated for notifications API")
-        return jsonify({'success': False, 'error': 'Not authenticated'}), 401
-    
-    try:
-        from .models_user_notification import UserNotification
-        
-        user_id = session['user_id']
-        print(f"Fetching notifications for user_id: {user_id}")
-        
-        per_page = int(request.args.get('per_page', 10))
-        page = int(request.args.get('page', 1))
-        
-        notifications_query = UserNotification.query.filter_by(
-            user_id=user_id
-        ).order_by(UserNotification.created_at.desc())
-        
-        total_count = notifications_query.count()
-        print(f"Total notifications found: {total_count}")
-        
-        unread_count = UserNotification.query.filter_by(
-            user_id=user_id, 
-            is_read=False
-        ).count()
-        print(f"Unread notifications count: {unread_count}")
-        
-        notifications = notifications_query.limit(per_page).offset((page - 1) * per_page).all()
-        print(f"Returning {len(notifications)} notifications for page {page}")
-        
-        notification_list = []
-        for notif in notifications:
-            notification_list.append({
-                'id': notif.id,
-                'title': notif.title,
-                'message': notif.message,
-                'is_read': notif.is_read,
-                'created_at': notif.created_at.isoformat(),
-                'related_type': notif.related_type,
-                'related_id': notif.related_id
-            })
-        
-        response_data = {
-            'success': True, 
-            'data': notification_list, 
-            'total_count': total_count,
-            'unread_count': unread_count
-        }
-        print(f"API response: {response_data}")
-        return jsonify(response_data)
-    except Exception as e:
-        print(f"Error getting user notifications: {str(e)}")
-        return jsonify({'success': False, 'error': str(e)}), 500
 
 # API untuk mendapatkan jumlah aset tersedia
 @main.route('/api/aset-tersedia', methods=['GET'])
