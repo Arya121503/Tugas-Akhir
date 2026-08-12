@@ -65,13 +65,16 @@ class PredictionSystem:
         if not model_files:
             return None
         
-        # Ambil timestamp terbaru
+        # Ambil timestamp terbaru (format: YYYYMMDD_HHMMSS, keduanya harus numerik)
         timestamps = []
         for file in model_files:
             parts = file.stem.split('_')
             if len(parts) >= 3:
-                timestamp = '_'.join(parts[-2:])  # Ambil 2 bagian terakhir sebagai timestamp
-                timestamps.append(timestamp)
+                ts_candidate = '_'.join(parts[-2:])  # Ambil 2 bagian terakhir sebagai timestamp
+                ts_parts = ts_candidate.split('_')
+                # Validasi: kedua bagian harus berupa angka (YYYYMMDD dan HHMMSS)
+                if len(ts_parts) == 2 and ts_parts[0].isdigit() and ts_parts[1].isdigit():
+                    timestamps.append(ts_candidate)
         
         if not timestamps:
             return None

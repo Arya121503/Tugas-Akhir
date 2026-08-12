@@ -3,8 +3,14 @@
 Model Trainer - Training ML model dari dataset aktif (latest.csv).
 
 Metodologi DSR:
-  Pembangunan Model → Random Forest, XGBoost, CatBoost, Voting Regressor
-  Model utama yang disimpan: Voting Regressor (ensemble dari ketiganya)
+  Pembangunan Model → 7 kombinasi model (C1-C7):
+    C1: Random Forest
+    C2: XGBoost
+    C3: CatBoost
+    C4: Voting Regressor (RF + XGBoost)
+    C5: Voting Regressor (RF + CatBoost)
+    C6: Voting Regressor (XGBoost + CatBoost)
+    C7: Voting Regressor (RF + XGBoost + CatBoost) ← model utama yang disimpan
   Evaluasi: RMSE, MAE, MAPE, R²
 
 Digunakan oleh:
@@ -58,11 +64,14 @@ def _evaluate(y_true, y_pred) -> dict:
 
 class ModelTrainer:
     """
-    Melatih 4 model sesuai metodologi DSR:
-      1. Random Forest
-      2. XGBoost
-      3. CatBoost
-      4. Voting Regressor (ensemble dari 1-3) ← model utama yang disimpan
+    Melatih 7 kombinasi model sesuai metodologi DSR:
+      C1. Random Forest
+      C2. XGBoost
+      C3. CatBoost
+      C4. Voting Regressor (RF + XGBoost)
+      C5. Voting Regressor (RF + CatBoost)
+      C6. Voting Regressor (XGBoost + CatBoost)
+      C7. Voting Regressor (RF + XGBoost + CatBoost) ← model utama yang disimpan
 
     Artefak disimpan ke model/{tanah|bangunan}/ dengan timestamp.
     """
@@ -143,8 +152,15 @@ class ModelTrainer:
 
     def _build_models(self) -> dict:
         """
-        Buat instance keempat model sesuai metodologi DSR.
-        Voting Regressor menggunakan rata-rata prediksi dari RF + XGB + CatBoost.
+        Membangun 7 kombinasi model (C1-C7) untuk evaluasi yang lebih beragam.
+
+        C1: Random Forest
+        C2: XGBoost
+        C3: CatBoost
+        C4: Voting Regressor (RF + XGBoost)
+        C5: Voting Regressor (RF + CatBoost)
+        C6: Voting Regressor (XGBoost + CatBoost)
+        C7: Voting Regressor (RF + XGBoost + CatBoost) ← model utama
         """
         rf = RandomForestRegressor(
             n_estimators=200,
@@ -153,6 +169,7 @@ class ModelTrainer:
             random_state=self.random_state,
             n_jobs=-1,
         )
+
         xgb_model = xgb.XGBRegressor(
             n_estimators=500,
             learning_rate=0.05,
@@ -162,6 +179,7 @@ class ModelTrainer:
             random_state=self.random_state,
             verbosity=0,
         )
+
         catboost_model = CatBoostRegressor(
             iterations=1000,
             learning_rate=0.1,
@@ -169,33 +187,59 @@ class ModelTrainer:
             random_state=self.random_state,
             verbose=False,
         )
+
+        rf_xgb = VotingRegressor(
+            estimators=[
+                ("random_forest", rf),
+                ("xgboost", xgb_model),
+            ]
+        )
+
+        rf_cat = VotingRegressor(
+            estimators=[
+                ("random_forest", rf),
+                ("catboost", catboost_model),
+            ]
+        )
+
+        xgb_cat = VotingRegressor(
+            estimators=[
+                ("xgboost", xgb_model),
+                ("catboost", catboost_model),
+            ]
+        )
+
         voting = VotingRegressor(
             estimators=[
                 ("random_forest", rf),
-                ("xgboost",       xgb_model),
-                ("catboost",      catboost_model),
+                ("xgboost", xgb_model),
+                ("catboost", catboost_model),
             ]
         )
+
         return {
-            "random_forest": rf,
-            "xgboost":       xgb_model,
-            "catboost":      catboost_model,
-            "voting":        voting,
+            "C1_random_forest": rf,
+            "C2_xgboost": xgb_model,
+            "C3_catboost": catboost_model,
+            "C4_rf_xgb": rf_xgb,
+            "C5_rf_catboost": rf_cat,
+            "C6_xgb_catboost": xgb_cat,
+            "C7_voting": voting,
         }
 
     def _train_and_evaluate_all(
         self, X_train, X_test, y_train, y_test
     ) -> tuple[object, dict, dict]:
         """
-        Latih keempat model, evaluasi masing-masing, kembalikan:
-          - voting_model  : model Voting Regressor yang sudah di-fit
-          - all_metrics   : dict perbandingan performa semua model
-          - best_metrics  : metrik Voting Regressor (model utama)
+        Latih 7 kombinasi model (C1-C7), evaluasi masing-masing, kembalikan:
+          - voting_model  : model C7 Voting Regressor yang sudah di-fit
+          - all_metrics   : dict perbandingan performa semua model (C1-C7)
+          - best_metrics  : metrik C7 Voting Regressor (model utama)
         """
         models = self._build_models()
         all_metrics: dict = {}
 
-        # Latih dan evaluasi setiap model
+        # Latih dan evaluasi setiap model (C1-C7)
         for name, m in models.items():
             print(f"  [train] Melatih {name}...")
             m.fit(X_train, y_train)
@@ -207,8 +251,8 @@ class ModelTrainer:
                 f"RMSE={all_metrics[name]['rmse']:,.0f}"
             )
 
-        voting_model = models["voting"]
-        best_metrics = all_metrics["voting"]
+        voting_model = models["C7_voting"]
+        best_metrics = all_metrics["C7_voting"]
         return voting_model, all_metrics, best_metrics
 
     # ------------------------------------------------------------------

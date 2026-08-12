@@ -1,0 +1,284 @@
+
+================================================================================
+SIMULASI PIPELINE AIRFLOW DAG: projectta_model_update
+================================================================================
+Waktu eksekusi  : 2026-06-24 17:51:00
+Project root    : C:\Users\bobok\projectTA
+
+Alur DAG:
+  Task 1: ingest_datasets  — Ingest/versioning dataset ke data/datasets/*/
+  Task 2: train_models     — Training 7 kombinasi model (C1-C7)
+  Flow  : ingest_datasets >> train_models
+
+================================================================================
+TASK 1: ingest_datasets
+================================================================================
+  [INGEST] Dataset tanah: latest.csv
+  [OK] Ingest tanah berhasil.
+    - Jumlah baris : N/A
+    - Jumlah kolom : N/A
+    - Timestamp    : 20260624_175103
+  [INGEST] Dataset bangunan: latest.csv
+  [OK] Ingest bangunan berhasil.
+    - Jumlah baris : N/A
+    - Jumlah kolom : N/A
+    - Timestamp    : 20260624_175103
+
+Hasil ingest_datasets (JSON):
+{
+  "success": true,
+  "ingested": [
+    {
+      "dataset_type": "tanah",
+      "timestamp": "20260624_175103",
+      "source": "C:\\Users\\bobok\\projectTA\\data\\datasets\\tanah\\latest.csv",
+      "sha256": "56de8121fba9b0064a75621069df67469fe397e4862f2b3bf4e6b009166d0e6f",
+      "versioned_path": "C:\\Users\\bobok\\projectTA\\data\\datasets\\tanah\\20260624_175103_56de8121fba9.csv",
+      "latest_path": "C:\\Users\\bobok\\projectTA\\data\\datasets\\tanah\\latest.csv",
+      "selected_version": "20260624_175103_56de8121fba9.csv"
+    },
+    {
+      "dataset_type": "bangunan",
+      "timestamp": "20260624_175103",
+      "source": "C:\\Users\\bobok\\projectTA\\data\\datasets\\bangunan\\latest.csv",
+      "sha256": "4de74346abc32a701530b417fdc685390cd9d5606f773d838f2c7bda2393ce49",
+      "versioned_path": "C:\\Users\\bobok\\projectTA\\data\\datasets\\bangunan\\20260624_175103_4de74346abc3.csv",
+      "latest_path": "C:\\Users\\bobok\\projectTA\\data\\datasets\\bangunan\\latest.csv",
+      "selected_version": "20260624_175103_4de74346abc3.csv"
+    }
+  ],
+  "errors": []
+}
+
+================================================================================
+TASK 2: train_models
+================================================================================
+  Dataset tanah    : C:\Users\bobok\projectTA\data\datasets\tanah\latest.csv
+  Dataset bangunan : C:\Users\bobok\projectTA\data\datasets\bangunan\latest.csv
+
+[trainer] Memulai training tanah dari latest.csv
+  [train] Melatih C1_random_forest...
+  [eval]  C1_random_forest: R²=0.9378  MAPE=0.0935  RMSE=40,230,948
+  [train] Melatih C2_xgboost...
+  [eval]  C2_xgboost: R²=0.9509  MAPE=0.1215  RMSE=35,758,036
+  [train] Melatih C3_catboost...
+  [eval]  C3_catboost: R²=0.8937  MAPE=0.3563  RMSE=52,603,256
+  [train] Melatih C4_rf_xgb...
+  [eval]  C4_rf_xgb: R²=0.9460  MAPE=0.0977  RMSE=37,513,915
+  [train] Melatih C5_rf_catboost...
+  [eval]  C5_rf_catboost: R²=0.9277  MAPE=0.2067  RMSE=43,388,066
+  [train] Melatih C6_xgb_catboost...
+  [eval]  C6_xgb_catboost: R²=0.9288  MAPE=0.2262  RMSE=43,063,703
+  [train] Melatih C7_voting...
+  [eval]  C7_voting: R²=0.9364  MAPE=0.1720  RMSE=40,706,175
+  [importance] Menghitung Permutation Importance untuk tanah...
+[trainer] Tanah selesai — Voting R²=0.9364  MAPE=0.1720
+[trainer] Memulai training bangunan dari latest.csv
+  [train] Melatih C1_random_forest...
+  [eval]  C1_random_forest: R²=0.9154  MAPE=0.1598  RMSE=5,527,094
+  [train] Melatih C2_xgboost...
+  [eval]  C2_xgboost: R²=0.9359  MAPE=0.1346  RMSE=4,810,134
+  [train] Melatih C3_catboost...
+  [eval]  C3_catboost: R²=0.9162  MAPE=0.1326  RMSE=5,499,878
+  [train] Melatih C4_rf_xgb...
+  [eval]  C4_rf_xgb: R²=0.9289  MAPE=0.1414  RMSE=5,066,080
+  [train] Melatih C5_rf_catboost...
+  [eval]  C5_rf_catboost: R²=0.9234  MAPE=0.1351  RMSE=5,258,807
+  [train] Melatih C6_xgb_catboost...
+  [eval]  C6_xgb_catboost: R²=0.9301  MAPE=0.1289  RMSE=5,024,581
+  [train] Melatih C7_voting...
+  [eval]  C7_voting: R²=0.9291  MAPE=0.1330  RMSE=5,058,895
+  [importance] Menghitung Permutation Importance untuk bangunan...
+[trainer] Bangunan selesai — Voting R²=0.9291  MAPE=0.1330
+
+Hasil train_models (JSON):
+{
+  "success": true,
+  "models_trained": [
+    {
+      "model_type": "tanah",
+      "timestamp": "20260624_175112",
+      "performance": {
+        "test_r2": 0.9363654186570287,
+        "test_mape": 0.1719633587404282,
+        "test_mae": 7339522.683160069,
+        "test_rmse": 40706174.56087288
+      },
+      "model_comparison": {
+        "C1_random_forest": {
+          "r2": 0.9378425565126753,
+          "mape": 0.09351399126793997,
+          "mae": 9230535.825,
+          "rmse": 40230948.05273803
+        },
+        "C2_xgboost": {
+          "r2": 0.9508956670761108,
+          "mape": 0.12152088433504105,
+          "mae": 6814245.0,
+          "rmse": 35758035.89642183
+        },
+        "C3_catboost": {
+          "r2": 0.8937331362316858,
+          "mape": 0.3562931581662328,
+          "mae": 8910624.433812711,
+          "rmse": 52603256.021456055
+        },
+        "C4_rf_xgb": {
+          "r2": 0.9459547674634676,
+          "mape": 0.0977019760411391,
+          "mae": 7839675.27609375,
+          "rmse": 37513914.99247971
+        },
+        "C5_rf_catboost": {
+          "r2": 0.9277041782716432,
+          "mape": 0.20670642756347304,
+          "mae": 7781733.063146279,
+          "rmse": 43388066.21244466
+        },
+        "C6_xgb_catboost": {
+          "r2": 0.9287810854909327,
+          "mape": 0.22624899967859988,
+          "mae": 7437944.746633151,
+          "rmse": 43063702.84998442
+        },
+        "C7_voting": {
+          "r2": 0.9363654186570287,
+          "mape": 0.1719633587404282,
+          "mae": 7339522.683160069,
+          "rmse": 40706174.56087288
+        }
+      }
+    },
+    {
+      "model_type": "bangunan",
+      "timestamp": "20260624_175112",
+      "performance": {
+        "test_r2": 0.9291170929498707,
+        "test_mape": 0.13297868926591386,
+        "test_mae": 2961410.3987584533,
+        "test_rmse": 5058894.5733561795
+      },
+      "model_comparison": {
+        "C1_random_forest": {
+          "r2": 0.9153895708930158,
+          "mape": 0.15975129129329738,
+          "mae": 3488764.35,
+          "rmse": 5527093.575676302
+        },
+        "C2_xgboost": {
+          "r2": 0.9359167218208313,
+          "mape": 0.1345515102148056,
+          "mae": 2976883.25,
+          "rmse": 4810134.247267533
+        },
+        "C3_catboost": {
+          "r2": 0.9162207650602285,
+          "mape": 0.1326412558551375,
+          "mae": 3036057.250690788,
+          "rmse": 5499878.097754258
+        },
+        "C4_rf_xgb": {
+          "r2": 0.9289155796073084,
+          "mape": 0.14138461441482725,
+          "mae": 3126227.0425,
+          "rmse": 5066080.447120915
+        },
+        "C5_rf_catboost": {
+          "r2": 0.9234042407232573,
+          "mape": 0.1351003081159914,
+          "mae": 3031510.129127521,
+          "rmse": 5258806.988440893
+        },
+        "C6_xgb_catboost": {
+          "r2": 0.930075407060954,
+          "mape": 0.1289282339262873,
+          "mae": 2889187.1937488164,
+          "rmse": 5024580.887210343
+        },
+        "C7_voting": {
+          "r2": 0.9291170929498707,
+          "mape": 0.13297868926591386,
+          "mae": 2961410.3987584533,
+          "rmse": 5058894.5733561795
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "timestamp": "20260624_175112"
+}
+
+================================================================================
+RINGKASAN EVALUASI MODEL C1-C7
+================================================================================
+
+--------------------------------------------------------------------------------
+  Dataset: TANAH
+--------------------------------------------------------------------------------
+  Model                             R²       MAPE                MAE               RMSE
+  -----------------------------------------------------------------------------------
+  C1_random_forest              0.9378     0.0935       9,230,535.82      40,230,948.05
+  C2_xgboost                    0.9509     0.1215       6,814,245.00      35,758,035.90
+  C3_catboost                   0.8937     0.3563       8,910,624.43      52,603,256.02
+  C4_rf_xgb                     0.9460     0.0977       7,839,675.28      37,513,914.99
+  C5_rf_catboost                0.9277     0.2067       7,781,733.06      43,388,066.21
+  C6_xgb_catboost               0.9288     0.2262       7,437,944.75      43,063,702.85
+  C7_voting                     0.9364     0.1720       7,339,522.68      40,706,174.56
+
+  Model Utama (C7_voting) yang disimpan:
+    R²   = 0.9364
+    MAPE = 0.1720
+    MAE  = 7,339,522.68
+    RMSE = 40,706,174.56
+
+--------------------------------------------------------------------------------
+  Dataset: BANGUNAN
+--------------------------------------------------------------------------------
+  Model                             R²       MAPE                MAE               RMSE
+  -----------------------------------------------------------------------------------
+  C1_random_forest              0.9154     0.1598       3,488,764.35       5,527,093.58
+  C2_xgboost                    0.9359     0.1346       2,976,883.25       4,810,134.25
+  C3_catboost                   0.9162     0.1326       3,036,057.25       5,499,878.10
+  C4_rf_xgb                     0.9289     0.1414       3,126,227.04       5,066,080.45
+  C5_rf_catboost                0.9234     0.1351       3,031,510.13       5,258,806.99
+  C6_xgb_catboost               0.9301     0.1289       2,889,187.19       5,024,580.89
+  C7_voting                     0.9291     0.1330       2,961,410.40       5,058,894.57
+
+  Model Utama (C7_voting) yang disimpan:
+    R²   = 0.9291
+    MAPE = 0.1330
+    MAE  = 2,961,410.40
+    RMSE = 5,058,894.57
+
+================================================================================
+ARTEFAK MODEL YANG DIHASILKAN
+================================================================================
+
+  [TANAH] C:\Users\bobok\projectTA\model\tanah
+    - scaler_20260624_175112.pkl  (1.2 KB)
+    - scaler_20260624_094711.pkl  (1.2 KB)
+    - scaler_20260624_094156.pkl  (1.2 KB)
+    - scaler_20260623_074013.pkl  (1.2 KB)
+    - scaler_20260623_001718.pkl  (1.2 KB)
+    - scaler_20260622_190517.pkl  (1.2 KB)
+    - scaler_20260622_115741.pkl  (1.2 KB)
+    - scaler_20260622_115712.pkl  (1.2 KB)
+    - scaler_20260622_114703.pkl  (1.2 KB)
+    - scaler_20260622_111235.pkl  (1.2 KB)
+
+  [BANGUNAN] C:\Users\bobok\projectTA\model\bangunan
+    - scaler_20260624_175112.pkl  (1.8 KB)
+    - scaler_20260624_094711.pkl  (1.8 KB)
+    - scaler_20260624_094156.pkl  (1.8 KB)
+    - scaler_20260623_074013.pkl  (1.8 KB)
+    - scaler_20260623_001718.pkl  (1.8 KB)
+    - scaler_20260622_190517.pkl  (1.8 KB)
+    - scaler_20260622_115741.pkl  (1.8 KB)
+    - scaler_20260622_115712.pkl  (1.8 KB)
+    - scaler_20260622_114703.pkl  (1.8 KB)
+    - scaler_20260622_111235.pkl  (1.8 KB)
+
+================================================================================
+Pipeline DAG selesai pada: 2026-06-24 17:51:33
+Status: SUKSES
+================================================================================

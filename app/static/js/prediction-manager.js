@@ -11,11 +11,8 @@ class PredictionManager {
         this.initializeDatasetVersioning();
     }
 
-    async initializeDatasetVersioning() {
+    initializeDatasetVersioning() {
         // Optional UI; only runs if elements exist.
-        await this.loadDatasetVersions('tanah');
-        await this.loadDatasetVersions('bangunan');
-
         const setTanahBtn = document.getElementById('setActiveTanahDatasetBtn');
         if (setTanahBtn) {
             setTanahBtn.addEventListener('click', () => this.setActiveDataset('tanah'));
@@ -30,6 +27,10 @@ class PredictionManager {
         if (retrainBtn) {
             retrainBtn.addEventListener('click', () => this.retrainFromActiveDatasets());
         }
+
+        // Load dataset versions asynchronously in parallel without blocking listeners
+        this.loadDatasetVersions('tanah');
+        this.loadDatasetVersions('bangunan');
     }
 
     async loadDatasetVersions(type) {
@@ -109,22 +110,76 @@ class PredictionManager {
     async retrainFromActiveDatasets() {
         const resultEl = document.getElementById('datasetVersionActionResult');
         const btn = document.getElementById('retrainModelsBtn');
-        const originalText = btn ? btn.innerHTML : '';
+        const originalText = btn ? btn.innerHTML : '<i class="fas fa-redo me-2"></i>Training Ulang dari Dataset Aktif';
+
+        this.showConfirmModal({
+            title: 'Konfirmasi Training Ulang Model',
+            message: 'Apakah Anda yakin ingin melatih ulang model menggunakan dataset yang aktif saat ini? Proses ini memerlukan waktu beberapa menit dan performa model yang baru akan dihitung kembali secara menyeluruh.',
+            iconClass: 'fas fa-sync-alt',
+            iconColorClass: 'text-primary',
+            iconBgColor: 'rgba(13, 110, 253, 0.15)',
+            confirmBtnText: 'Ya, Mulai Training',
+            confirmBtnClass: 'btn-primary',
+            onConfirm: () => {
+                this.executeRetrainFromActiveDatasets(resultEl, btn, originalText);
+            }
+        });
+    }
+
+    _showRetrainResult(resultEl, type, msg) {
+        // Pastikan Step 4 accordion terbuka agar result terlihat
+        const step4Panel = document.getElementById('step4Version');
+        if (step4Panel && !step4Panel.classList.contains('show')) {
+            const step4Btn = document.querySelector('[data-bs-target="#step4Version"]');
+            if (step4Btn) step4Btn.click();
+        }
+
+        // Re-query resultEl setiap saat — accordion mungkin belum ter-render saat pertama kali
+        const el = resultEl || document.getElementById('datasetVersionActionResult');
+        if (el) {
+            el.className = `mt-2 alert alert-${type}`;
+            el.textContent = msg;
+            el.style.display = 'block';
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+            // Fallback: tampilkan di toast/alert browser jika elemen tidak ditemukan
+            if (type === 'danger') {
+                console.error('[Training]', msg);
+            } else {
+                console.log('[Training]', msg);
+            }
+        }
+    }
+
+    async executeRetrainFromActiveDatasets(resultEl, btn, originalText) {
+        // Re-query elemen supaya tidak stale setelah modal animation
+        const resultElement = document.getElementById('datasetVersionActionResult') || resultEl;
+        const btnElement = document.getElementById('retrainModelsBtn') || btn;
 
         try {
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Training ulang...';
-            }
-            if (resultEl) {
-                resultEl.className = 'mt-2 alert alert-info';
-                resultEl.textContent = 'Memulai training dari dataset aktif (latest.csv)... Proses ini membutuhkan beberapa menit.';
+            if (btnElement) {
+                btnElement.disabled = true;
+                btnElement.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Training ulang...';
             }
 
-            const resp = await fetch('/prediction/train_models_from_active', { method: 'POST' });
-            const data = await resp.json();
-            if (!resp.ok || !data.success) {
-                throw new Error((data.error) || 'Training gagal');
+            this._showRetrainResult(resultElement, 'info',
+                'Memulai training dari dataset aktif (latest.csv)... Proses ini membutuhkan beberapa menit.');
+
+            let data;
+            try {
+                const resp = await fetch('/prediction/train_models_from_active', { method: 'POST' });
+                // Cek content-type sebelum parse JSON
+                const contentType = resp.headers.get('content-type') || '';
+                if (!contentType.includes('application/json')) {
+                    const text = await resp.text();
+                    throw new Error(`Server mengembalikan respons bukan JSON (${resp.status}). Mungkin perlu login ulang.`);
+                }
+                data = await resp.json();
+                if (!resp.ok || !data.success) {
+                    throw new Error(data.error || 'Training gagal');
+                }
+            } catch (fetchErr) {
+                throw fetchErr;
             }
 
             let msg = data.message || 'Training selesai.';
@@ -141,10 +196,7 @@ class PredictionManager {
                 msg += ` Peringatan: ${data.errors.join('; ')}`;
             }
 
-            if (resultEl) {
-                resultEl.className = 'mt-2 alert alert-success';
-                resultEl.textContent = msg;
-            }
+            this._showRetrainResult(resultElement, 'success', msg);
 
             // Refresh model status cards
             setTimeout(() => this.loadModelStatus(), 500);
@@ -153,16 +205,116 @@ class PredictionManager {
                 setTimeout(() => window.ModelMonitoring.load(), 800);
             }
         } catch (e) {
-            if (resultEl) {
-                resultEl.className = 'mt-2 alert alert-danger';
-                resultEl.textContent = `Error: ${e.message}`;
-            }
+            this._showRetrainResult(resultElement, 'danger', `Error: ${e.message}`);
         } finally {
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = originalText;
+            const b = document.getElementById('retrainModelsBtn') || btnElement;
+            if (b) {
+                b.disabled = false;
+                b.innerHTML = originalText;
             }
         }
+    }
+
+    showConfirmModal({ title, message, iconClass, iconColorClass, iconBgColor, confirmBtnText, confirmBtnClass, onConfirm }) {
+        // Fallback to standard confirm if bootstrap or bootstrap.Modal is not defined
+        if (typeof bootstrap === 'undefined' || !bootstrap.Modal) {
+            console.warn('Bootstrap or bootstrap.Modal is not defined. Falling back to standard confirm.');
+            const textMessage = message.replace(/<\/?[^>]+(>|$)/g, ""); // strip html tags
+            if (confirm(`${title}\n\n${textMessage}`)) {
+                onConfirm();
+            }
+            return;
+        }
+
+        // Ensure styles are injected
+        if (!document.getElementById('prediction-confirm-modal-styles')) {
+            const style = document.createElement('style');
+            style.id = 'prediction-confirm-modal-styles';
+            style.textContent = `
+                @keyframes modalPulse {
+                    0%, 100% { transform: scale(1); }
+                    50% { transform: scale(1.05); }
+                }
+                .modal-pulse-icon {
+                    animation: modalPulse 2s infinite ease-in-out;
+                }
+                .prediction-confirm-btn:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                }
+                .prediction-cancel-btn:hover {
+                    background-color: #e9ecef !important;
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // Remove existing modal if any
+        const oldModal = document.getElementById('predictionConfirmModal');
+        if (oldModal) {
+            oldModal.remove();
+        }
+
+        // Create modal HTML
+        const modalHtml = `
+        <div class="modal fade" id="predictionConfirmModal" tabindex="-1" aria-hidden="true" style="backdrop-filter: blur(4px);">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; background: rgba(255, 255, 255, 0.98);">
+                    <div class="modal-header border-0 pb-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                        <h5 class="modal-title fw-bold text-dark d-flex align-items-center mb-0">
+                            <i class="${iconClass} ${iconColorClass} me-2" style="font-size: 1.25rem;"></i>
+                            <span>${title}</span>
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="font-size: 0.8rem;"></button>
+                    </div>
+                    <div class="modal-body py-4 px-4">
+                        <div class="d-flex align-items-start">
+                            <div class="me-3">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center modal-pulse-icon" style="width: 48px; height: 48px; min-width: 48px; background-color: ${iconBgColor};">
+                                    <i class="${iconClass} ${iconColorClass} fs-4"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-secondary mb-0" style="font-size: 0.95rem; line-height: 1.6; font-weight: 400;">${message}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0 pb-4 px-4 d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-light px-4 py-2 prediction-cancel-btn" data-bs-dismiss="modal" style="border-radius: 10px; font-weight: 500; font-size: 0.9rem; background-color: #f8f9fa; border: 1px solid #e9ecef; transition: all 0.2s;">Batal</button>
+                        <button type="button" id="predictionConfirmModalSubmit" class="btn ${confirmBtnClass} px-4 py-2 prediction-confirm-btn" style="border-radius: 10px; font-weight: 600; font-size: 0.9rem; transition: all 0.2s;">${confirmBtnText}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        `;
+
+        // Inject modal into body
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+        // Get modal element
+        const modalEl = document.getElementById('predictionConfirmModal');
+        const bsModal = new bootstrap.Modal(modalEl);
+
+        // Add event listener for submit button
+        const confirmBtn = document.getElementById('predictionConfirmModalSubmit');
+        confirmBtn.addEventListener('click', () => {
+            bsModal.hide();
+            // Wait for modal animation to finish before running action
+            setTimeout(() => {
+                onConfirm();
+                modalEl.remove();
+            }, 350);
+        });
+
+        // Clean up modal element from DOM when it is hidden without action
+        modalEl.addEventListener('hidden.bs.modal', () => {
+            setTimeout(() => {
+                modalEl.remove();
+            }, 500);
+        });
+
+        // Show modal
+        bsModal.show();
     }
 
     async checkBackendStatus() {
@@ -346,15 +498,39 @@ class PredictionManager {
         const resultDiv = document.getElementById('updateResult');
         const submitBtn = form.querySelector('button[type="submit"]');
         
-        try {
-            // Check if at least one file is selected
-            const tanahFile = form.querySelector('#tanah_file').files[0];
-            const bangunanFile = form.querySelector('#bangunan_file').files[0];
-            
-            if (!tanahFile && !bangunanFile) {
-                throw new Error('Mohon pilih minimal satu file untuk diupload');
+        // Check if at least one file is selected — ambil dari form step3
+        const tanahInput    = document.getElementById('tanah_file');
+        const bangunanInput = document.getElementById('bangunan_file');
+        const tanahFile    = tanahInput    ? tanahInput.files[0]    : null;
+        const bangunanFile = bangunanInput ? bangunanInput.files[0] : null;
+        
+        if (!tanahFile && !bangunanFile) {
+            this.showUpdateError(progressDiv, resultDiv, 'Mohon pilih minimal satu file untuk diupload');
+            return;
+        }
+
+        // Determine which models are being updated to provide a more specific message
+        let updatedModelsText = [];
+        if (tanahFile) updatedModelsText.push('Model Tanah');
+        if (bangunanFile) updatedModelsText.push('Model Bangunan');
+        const modelsString = updatedModelsText.join(' & ');
+
+        this.showConfirmModal({
+            title: 'Konfirmasi Upload & Training Model',
+            message: `Anda akan mengunggah data baru untuk <strong>${modelsString}</strong> dan memulai proses training. Proses ini membutuhkan beberapa menit. Lanjutkan?`,
+            iconClass: 'fas fa-rocket',
+            iconColorClass: 'text-primary',
+            iconBgColor: 'rgba(13, 110, 253, 0.12)',
+            confirmBtnText: 'Ya, Upload & Latih',
+            confirmBtnClass: 'btn-primary',
+            onConfirm: () => {
+                this.executeModelUpdate(form, progressDiv, resultDiv, submitBtn);
             }
-            
+        });
+    }
+
+    async executeModelUpdate(form, progressDiv, resultDiv, submitBtn) {
+        try {
             // Show progress
             this.showUpdateProgress(progressDiv, resultDiv);
             submitBtn.disabled = true;
@@ -507,43 +683,50 @@ class PredictionManager {
 
     showUpdateProgress(progressDiv, resultDiv) {
         progressDiv.style.display = 'block';
+        // Reset dan sembunyikan result dari run sebelumnya
         resultDiv.style.display = 'none';
+        resultDiv.className = 'mt-4';
+        const content = document.getElementById('updateResultContent');
+        if (content) content.innerHTML = '';
     }
 
     showUpdateSuccess(progressDiv, resultDiv, data) {
         progressDiv.style.display = 'none';
         resultDiv.style.display = 'block';
-        
-        let content = '<h6><i class="fas fa-check-circle me-2"></i>Update Berhasil</h6>';
-        
+        resultDiv.className = 'mt-4 alert alert-success border-0 rounded-3';
+
+        let content = `
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <i class="fas fa-check-circle text-success"></i>
+              <span class="fw-bold">Upload &amp; Training Berhasil</span>
+            </div>`;
+
         if (data.tanah && !data.tanah.error) {
-            content += `<p class="mb-1"><strong>Model Tanah:</strong> ${data.tanah.message || 'Berhasil diperbarui'}</p>`;
+            content += `<div class="small mb-1"><i class="fas fa-map text-success me-1"></i><strong>Tanah:</strong> ${data.tanah.message || 'Berhasil diunggah'}</div>`;
         }
-        
         if (data.bangunan && !data.bangunan.error) {
-            content += `<p class="mb-1"><strong>Model Bangunan:</strong> ${data.bangunan.message || 'Berhasil diperbarui'}</p>`;
+            content += `<div class="small mb-1"><i class="fas fa-building text-primary me-1"></i><strong>Bangunan:</strong> ${data.bangunan.message || 'Berhasil diunggah'}</div>`;
+        }
+        if (data.airflow) {
+            content += `<div class="small text-muted mt-1"><i class="fas fa-stream me-1"></i>Airflow: ${data.airflow.success ? 'Triggered' : 'Trigger gagal — ' + (data.airflow.error || '')}</div>`;
         }
 
-        if (data.airflow) {
-            if (data.airflow.success) {
-                content += `<p class="mb-1"><strong>Airflow:</strong> Triggered (HTTP ${data.airflow.status})</p>`;
-            } else {
-                content += `<p class="mb-1"><strong>Airflow:</strong> Trigger gagal: ${data.airflow.error || 'Unknown error'}</p>`;
-            }
-        }
-        
-        document.getElementById('updateResultContent').innerHTML = content;
+        const el = document.getElementById('updateResultContent');
+        if (el) el.innerHTML = content;
     }
 
     showUpdateError(progressDiv, resultDiv, message) {
         progressDiv.style.display = 'none';
         resultDiv.style.display = 'block';
-        resultDiv.className = 'mt-4 alert alert-danger';
-        
-        document.getElementById('updateResultContent').innerHTML = `
-            <h6><i class="fas fa-exclamation-triangle me-2"></i>Error Update Model</h6>
-            <p class="mb-0">${message}</p>
-        `;
+        resultDiv.className = 'mt-4 alert alert-danger border-0 rounded-3';
+
+        const el = document.getElementById('updateResultContent');
+        if (el) el.innerHTML = `
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <i class="fas fa-times-circle text-danger"></i>
+              <span class="fw-bold">Gagal</span>
+            </div>
+            <div class="small">${message}</div>`;
     }
 
     async loadModelStatus() {
@@ -565,29 +748,28 @@ class PredictionManager {
         const tanahStatus = document.getElementById('tanahModelStatus');
         if (tanahStatus) {
             if (stats.tanah && stats.tanah.available) {
-                const datasetInfo = stats.tanah.dataset_uploaded_at
-                    ? `<br>Dataset diperbarui: ${this.formatTimestamp(stats.tanah.dataset_uploaded_at)}`
-                    : '';
+                const ts = this.formatTimestamp(stats.tanah.last_updated);
+                tanahStatus.className = 'border rounded-3 px-3 py-2';
+                tanahStatus.style.background = '#f0fdf4';
+                tanahStatus.style.borderColor = '#86efac !important';
                 tanahStatus.innerHTML = `
-                    <div class="text-success">
-                        <i class="fas fa-check-circle me-2"></i>Model Tersedia
-                    </div>
-                    <small class="text-muted">
-                        Terakhir diperbarui: ${this.formatTimestamp(stats.tanah.last_updated)}${datasetInfo}
-                    </small>
-                `;
+                    <div class="d-flex align-items-center gap-2">
+                      <i class="fas fa-check-circle text-success" style="font-size:.8rem;"></i>
+                      <span class="small fw-semibold text-success">Model Tanah Tersedia</span>
+                      <span class="text-muted small ms-auto">${ts}</span>
+                    </div>`;
             } else {
-                const datasetInfo = stats.tanah && stats.tanah.dataset_uploaded_at
-                    ? `<br>Dataset tersedia (${this.formatTimestamp(stats.tanah.dataset_uploaded_at)}), model belum dilatih`
-                    : 'Silakan upload data untuk melatih model';
+                const info = stats.tanah && stats.tanah.dataset_uploaded_at
+                    ? `Dataset diupload ${this.formatTimestamp(stats.tanah.dataset_uploaded_at)} — klik <strong>Training Ulang dari Dataset Aktif</strong> untuk melatih model`
+                    : 'Belum ada data — upload CSV di Step 3 terlebih dahulu';
+                tanahStatus.className = 'border rounded-3 px-3 py-2';
+                tanahStatus.style.background = '#fffbeb';
                 tanahStatus.innerHTML = `
-                    <div class="text-warning">
-                        <i class="fas fa-exclamation-triangle me-2"></i>Model Tidak Tersedia
+                    <div class="d-flex align-items-center gap-2">
+                      <i class="fas fa-exclamation-triangle text-warning" style="font-size:.8rem;"></i>
+                      <span class="small fw-semibold text-warning">Model Tanah Terbaru Belum Tersedia</span>
                     </div>
-                    <small class="text-muted">
-                        ${datasetInfo}
-                    </small>
-                `;
+                    <div class="small text-muted mt-1" style="font-size:.72rem;">${info}</div>`;
             }
         }
 
@@ -595,46 +777,41 @@ class PredictionManager {
         const bangunanStatus = document.getElementById('bangunanModelStatus');
         if (bangunanStatus) {
             if (stats.bangunan && stats.bangunan.available) {
-                const datasetInfo = stats.bangunan.dataset_uploaded_at
-                    ? `<br>Dataset diperbarui: ${this.formatTimestamp(stats.bangunan.dataset_uploaded_at)}`
-                    : '';
+                const ts = this.formatTimestamp(stats.bangunan.last_updated);
+                bangunanStatus.className = 'border rounded-3 px-3 py-2';
+                bangunanStatus.style.background = '#eff6ff';
                 bangunanStatus.innerHTML = `
-                    <div class="text-success">
-                        <i class="fas fa-check-circle me-2"></i>Model Tersedia
-                    </div>
-                    <small class="text-muted">
-                        Terakhir diperbarui: ${this.formatTimestamp(stats.bangunan.last_updated)}${datasetInfo}
-                    </small>
-                `;
+                    <div class="d-flex align-items-center gap-2">
+                      <i class="fas fa-check-circle text-primary" style="font-size:.8rem;"></i>
+                      <span class="small fw-semibold text-primary">Model Bangunan Tersedia</span>
+                      <span class="text-muted small ms-auto">${ts}</span>
+                    </div>`;
             } else {
-                const datasetInfo = stats.bangunan && stats.bangunan.dataset_uploaded_at
-                    ? `<br>Dataset tersedia (${this.formatTimestamp(stats.bangunan.dataset_uploaded_at)}), model belum dilatih`
-                    : 'Silakan upload data untuk melatih model';
+                const info = stats.bangunan && stats.bangunan.dataset_uploaded_at
+                    ? `Dataset diupload ${this.formatTimestamp(stats.bangunan.dataset_uploaded_at)} — klik <strong>Training Ulang dari Dataset Aktif</strong> untuk melatih model`
+                    : 'Belum ada data — upload CSV di Step 3 terlebih dahulu';
+                bangunanStatus.className = 'border rounded-3 px-3 py-2';
+                bangunanStatus.style.background = '#fffbeb';
                 bangunanStatus.innerHTML = `
-                    <div class="text-warning">
-                        <i class="fas fa-exclamation-triangle me-2"></i>Model Tidak Tersedia
+                    <div class="d-flex align-items-center gap-2">
+                      <i class="fas fa-exclamation-triangle text-warning" style="font-size:.8rem;"></i>
+                      <span class="small fw-semibold text-warning">Model Bangunan Terbaru Belum Tersedia</span>
                     </div>
-                    <small class="text-muted">
-                        ${datasetInfo}
-                    </small>
-                `;
+                    <div class="small text-muted mt-1" style="font-size:.72rem;">${info}</div>`;
             }
         }
     }
 
     showModelStatusError() {
+        const errHtml = `
+            <div class="d-flex align-items-center gap-2">
+              <i class="fas fa-times-circle text-danger" style="font-size:.8rem;"></i>
+              <span class="small text-danger fw-semibold">Gagal memuat status model</span>
+            </div>`;
         const tanahStatus = document.getElementById('tanahModelStatus');
         const bangunanStatus = document.getElementById('bangunanModelStatus');
-        
-        const errorHtml = `
-            <div class="text-danger">
-                <i class="fas fa-times-circle me-2"></i>Error
-            </div>
-            <small class="text-muted">Gagal memuat status model</small>
-        `;
-        
-        if (tanahStatus) tanahStatus.innerHTML = errorHtml;
-        if (bangunanStatus) bangunanStatus.innerHTML = errorHtml;
+        if (tanahStatus)    { tanahStatus.className = 'border rounded-3 px-3 py-2 bg-light'; tanahStatus.innerHTML = errHtml; }
+        if (bangunanStatus) { bangunanStatus.className = 'border rounded-3 px-3 py-2 bg-light'; bangunanStatus.innerHTML = errHtml; }
     }
 
     formatTimestamp(timestamp) {

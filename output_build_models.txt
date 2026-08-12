@@ -1,0 +1,523 @@
+======================================================================
+OUTPUT dari _build_models()
+======================================================================
+
+--- Model: C1_random_forest ---
+Type : RandomForestRegressor
+Repr : RandomForestRegressor(n_estimators=200, n_jobs=-1, random_state=42)
+
+  Hyperparameters:
+    bootstrap: True
+    ccp_alpha: 0.0
+    criterion: squared_error
+    max_depth: None
+    max_features: 1.0
+    max_leaf_nodes: None
+    max_samples: None
+    min_impurity_decrease: 0.0
+    min_samples_leaf: 1
+    min_samples_split: 2
+    min_weight_fraction_leaf: 0.0
+    monotonic_cst: None
+    n_estimators: 200
+    n_jobs: -1
+    oob_score: False
+    random_state: 42
+    verbose: 0
+    warm_start: False
+
+--- Model: C2_xgboost ---
+Type : XGBRegressor
+Repr : XGBRegressor(base_score=None, booster=None, callbacks=None,
+             colsample_bylevel=None, colsample_bynode=None,
+             colsample_bytree=0.8, device=None, early_stopping_rounds=None,
+             enable_categorical=False, eval_metric=None, feature_types=None,
+             feature_weights=None, gamma=None, grow_policy=None,
+             importance_type=None, interaction_constraints=None,
+             learning_rate=0.05, max_bin=None, max_cat_threshold=None,
+             max_cat_to_onehot=None, max_delta_step=None, max_depth=6,
+             max_leaves=None, min_child_weight=None, missing=nan,
+             monotone_constraints=None, multi_strategy=None, n_estimators=500,
+             n_jobs=None, num_parallel_tree=None, ...)
+
+  Hyperparameters:
+    base_score: None
+    booster: None
+    callbacks: None
+    colsample_bylevel: None
+    colsample_bynode: None
+    colsample_bytree: 0.8
+    device: None
+    early_stopping_rounds: None
+    enable_categorical: False
+    eval_metric: None
+    feature_types: None
+    feature_weights: None
+    gamma: None
+    grow_policy: None
+    importance_type: None
+    interaction_constraints: None
+    learning_rate: 0.05
+    max_bin: None
+    max_cat_threshold: None
+    max_cat_to_onehot: None
+    max_delta_step: None
+    max_depth: 6
+    max_leaves: None
+    min_child_weight: None
+    missing: nan
+    monotone_constraints: None
+    multi_strategy: None
+    n_estimators: 500
+    n_jobs: None
+    num_parallel_tree: None
+    objective: reg:squarederror
+    random_state: 42
+    reg_alpha: None
+    reg_lambda: None
+    sampling_method: None
+    scale_pos_weight: None
+    subsample: 0.8
+    tree_method: None
+    validate_parameters: None
+    verbosity: 0
+
+--- Model: C3_catboost ---
+Type : CatBoostRegressor
+Repr : <catboost.core.CatBoostRegressor object at 0x000001E6F51ED400>
+
+  Hyperparameters:
+    depth: 6
+    iterations: 1000
+    learning_rate: 0.1
+    loss_function: RMSE
+    random_state: 42
+    verbose: False
+
+--- Model: C4_rf_xgb ---
+Type : VotingRegressor
+Repr : VotingRegressor(estimators=[('random_forest',
+                             RandomForestRegressor(n_estimators=200, n_jobs=-1,
+                                                   random_state=42)),
+                            ('xgboost',
+                             XGBRegressor(base_score=None, booster=None,
+                                          callbacks=None,
+                                          colsample_bylevel=None,
+                                          colsample_bynode=None,
+                                          colsample_bytree=0.8, device=None,
+                                          early_stopping_rounds=None,
+                                          enable_categorical=False,
+                                          eval_metric=None, feature_types=None,
+                                          feat...s=None, gamma=None,
+                                          grow_policy=None,
+                                          importance_type=None,
+                                          interaction_constraints=None,
+                                          learning_rate=0.05, max_bin=None,
+                                          max_cat_threshold=None,
+                                          max_cat_to_onehot=None,
+                                          max_delta_step=None, max_depth=6,
+                                          max_leaves=None,
+                                          min_child_weight=None, missing=nan,
+                                          monotone_constraints=None,
+                                          multi_strategy=None, n_estimators=500,
+                                          n_jobs=None, num_parallel_tree=None, ...))])
+
+  Hyperparameters:
+    estimators: [('random_forest', RandomForestRegressor(n_estimators=200, n_jobs=-1, random_state=42)), ('xgboost', XGBRegressor(base_score=None, booster=None, callbacks=None,
+             colsample_bylevel=None, colsample_bynode=None,
+             colsample_bytree=0.8, device=None, early_stopping_rounds=None,
+             enable_categorical=False, eval_metric=None, feature_types=None,
+             feature_weights=None, gamma=None, grow_policy=None,
+             importance_type=None, interaction_constraints=None,
+             learning_rate=0.05, max_bin=None, max_cat_threshold=None,
+             max_cat_to_onehot=None, max_delta_step=None, max_depth=6,
+             max_leaves=None, min_child_weight=None, missing=nan,
+             monotone_constraints=None, multi_strategy=None, n_estimators=500,
+             n_jobs=None, num_parallel_tree=None, ...))]
+    n_jobs: None
+    random_forest: RandomForestRegressor(n_estimators=200, n_jobs=-1, random_state=42)
+    random_forest__bootstrap: True
+    random_forest__ccp_alpha: 0.0
+    random_forest__criterion: squared_error
+    random_forest__max_depth: None
+    random_forest__max_features: 1.0
+    random_forest__max_leaf_nodes: None
+    random_forest__max_samples: None
+    random_forest__min_impurity_decrease: 0.0
+    random_forest__min_samples_leaf: 1
+    random_forest__min_samples_split: 2
+    random_forest__min_weight_fraction_leaf: 0.0
+    random_forest__monotonic_cst: None
+    random_forest__n_estimators: 200
+    random_forest__n_jobs: -1
+    random_forest__oob_score: False
+    random_forest__random_state: 42
+    random_forest__verbose: 0
+    random_forest__warm_start: False
+    verbose: False
+    weights: None
+    xgboost: XGBRegressor(base_score=None, booster=None, callbacks=None,
+             colsample_bylevel=None, colsample_bynode=None,
+             colsample_bytree=0.8, device=None, early_stopping_rounds=None,
+             enable_categorical=False, eval_metric=None, feature_types=None,
+             feature_weights=None, gamma=None, grow_policy=None,
+             importance_type=None, interaction_constraints=None,
+             learning_rate=0.05, max_bin=None, max_cat_threshold=None,
+             max_cat_to_onehot=None, max_delta_step=None, max_depth=6,
+             max_leaves=None, min_child_weight=None, missing=nan,
+             monotone_constraints=None, multi_strategy=None, n_estimators=500,
+             n_jobs=None, num_parallel_tree=None, ...)
+    xgboost__base_score: None
+    xgboost__booster: None
+    xgboost__callbacks: None
+    xgboost__colsample_bylevel: None
+    xgboost__colsample_bynode: None
+    xgboost__colsample_bytree: 0.8
+    xgboost__device: None
+    xgboost__early_stopping_rounds: None
+    xgboost__enable_categorical: False
+    xgboost__eval_metric: None
+    xgboost__feature_types: None
+    xgboost__feature_weights: None
+    xgboost__gamma: None
+    xgboost__grow_policy: None
+    xgboost__importance_type: None
+    xgboost__interaction_constraints: None
+    xgboost__learning_rate: 0.05
+    xgboost__max_bin: None
+    xgboost__max_cat_threshold: None
+    xgboost__max_cat_to_onehot: None
+    xgboost__max_delta_step: None
+    xgboost__max_depth: 6
+    xgboost__max_leaves: None
+    xgboost__min_child_weight: None
+    xgboost__missing: nan
+    xgboost__monotone_constraints: None
+    xgboost__multi_strategy: None
+    xgboost__n_estimators: 500
+    xgboost__n_jobs: None
+    xgboost__num_parallel_tree: None
+    xgboost__objective: reg:squarederror
+    xgboost__random_state: 42
+    xgboost__reg_alpha: None
+    xgboost__reg_lambda: None
+    xgboost__sampling_method: None
+    xgboost__scale_pos_weight: None
+    xgboost__subsample: 0.8
+    xgboost__tree_method: None
+    xgboost__validate_parameters: None
+    xgboost__verbosity: 0
+
+--- Model: C5_rf_catboost ---
+Type : VotingRegressor
+Repr : VotingRegressor(estimators=[('random_forest',
+                             RandomForestRegressor(n_estimators=200, n_jobs=-1,
+                                                   random_state=42)),
+                            ('catboost',
+                             <catboost.core.CatBoostRegressor object at 0x000001E6F51ED400>)])
+
+  Hyperparameters:
+    catboost: <catboost.core.CatBoostRegressor object at 0x000001E6F51ED400>
+    catboost__depth: 6
+    catboost__iterations: 1000
+    catboost__learning_rate: 0.1
+    catboost__loss_function: RMSE
+    catboost__random_state: 42
+    catboost__verbose: False
+    estimators: [('random_forest', RandomForestRegressor(n_estimators=200, n_jobs=-1, random_state=42)), ('catboost', <catboost.core.CatBoostRegressor object at 0x000001E6F51ED400>)]
+    n_jobs: None
+    random_forest: RandomForestRegressor(n_estimators=200, n_jobs=-1, random_state=42)
+    random_forest__bootstrap: True
+    random_forest__ccp_alpha: 0.0
+    random_forest__criterion: squared_error
+    random_forest__max_depth: None
+    random_forest__max_features: 1.0
+    random_forest__max_leaf_nodes: None
+    random_forest__max_samples: None
+    random_forest__min_impurity_decrease: 0.0
+    random_forest__min_samples_leaf: 1
+    random_forest__min_samples_split: 2
+    random_forest__min_weight_fraction_leaf: 0.0
+    random_forest__monotonic_cst: None
+    random_forest__n_estimators: 200
+    random_forest__n_jobs: -1
+    random_forest__oob_score: False
+    random_forest__random_state: 42
+    random_forest__verbose: 0
+    random_forest__warm_start: False
+    verbose: False
+    weights: None
+
+--- Model: C6_xgb_catboost ---
+Type : VotingRegressor
+Repr : VotingRegressor(estimators=[('xgboost',
+                             XGBRegressor(base_score=None, booster=None,
+                                          callbacks=None,
+                                          colsample_bylevel=None,
+                                          colsample_bynode=None,
+                                          colsample_bytree=0.8, device=None,
+                                          early_stopping_rounds=None,
+                                          enable_categorical=False,
+                                          eval_metric=None, feature_types=None,
+                                          feature_weights=None, gamma=None,
+                                          grow_policy=None,
+                                          importance_type=None,
+                                          interaction_constraints=None,
+                                          learning_rate=0.05, max_bin=None,
+                                          max_cat_threshold=None,
+                                          max_cat_to_onehot=None,
+                                          max_delta_step=None, max_depth=6,
+                                          max_leaves=None,
+                                          min_child_weight=None, missing=nan,
+                                          monotone_constraints=None,
+                                          multi_strategy=None, n_estimators=500,
+                                          n_jobs=None, num_parallel_tree=None, ...)),
+                            ('catboost',
+                             <catboost.core.CatBoostRegressor object at 0x000001E6F51ED400>)])
+
+  Hyperparameters:
+    catboost: <catboost.core.CatBoostRegressor object at 0x000001E6F51ED400>
+    catboost__depth: 6
+    catboost__iterations: 1000
+    catboost__learning_rate: 0.1
+    catboost__loss_function: RMSE
+    catboost__random_state: 42
+    catboost__verbose: False
+    estimators: [('xgboost', XGBRegressor(base_score=None, booster=None, callbacks=None,
+             colsample_bylevel=None, colsample_bynode=None,
+             colsample_bytree=0.8, device=None, early_stopping_rounds=None,
+             enable_categorical=False, eval_metric=None, feature_types=None,
+             feature_weights=None, gamma=None, grow_policy=None,
+             importance_type=None, interaction_constraints=None,
+             learning_rate=0.05, max_bin=None, max_cat_threshold=None,
+             max_cat_to_onehot=None, max_delta_step=None, max_depth=6,
+             max_leaves=None, min_child_weight=None, missing=nan,
+             monotone_constraints=None, multi_strategy=None, n_estimators=500,
+             n_jobs=None, num_parallel_tree=None, ...)), ('catboost', <catboost.core.CatBoostRegressor object at 0x000001E6F51ED400>)]
+    n_jobs: None
+    verbose: False
+    weights: None
+    xgboost: XGBRegressor(base_score=None, booster=None, callbacks=None,
+             colsample_bylevel=None, colsample_bynode=None,
+             colsample_bytree=0.8, device=None, early_stopping_rounds=None,
+             enable_categorical=False, eval_metric=None, feature_types=None,
+             feature_weights=None, gamma=None, grow_policy=None,
+             importance_type=None, interaction_constraints=None,
+             learning_rate=0.05, max_bin=None, max_cat_threshold=None,
+             max_cat_to_onehot=None, max_delta_step=None, max_depth=6,
+             max_leaves=None, min_child_weight=None, missing=nan,
+             monotone_constraints=None, multi_strategy=None, n_estimators=500,
+             n_jobs=None, num_parallel_tree=None, ...)
+    xgboost__base_score: None
+    xgboost__booster: None
+    xgboost__callbacks: None
+    xgboost__colsample_bylevel: None
+    xgboost__colsample_bynode: None
+    xgboost__colsample_bytree: 0.8
+    xgboost__device: None
+    xgboost__early_stopping_rounds: None
+    xgboost__enable_categorical: False
+    xgboost__eval_metric: None
+    xgboost__feature_types: None
+    xgboost__feature_weights: None
+    xgboost__gamma: None
+    xgboost__grow_policy: None
+    xgboost__importance_type: None
+    xgboost__interaction_constraints: None
+    xgboost__learning_rate: 0.05
+    xgboost__max_bin: None
+    xgboost__max_cat_threshold: None
+    xgboost__max_cat_to_onehot: None
+    xgboost__max_delta_step: None
+    xgboost__max_depth: 6
+    xgboost__max_leaves: None
+    xgboost__min_child_weight: None
+    xgboost__missing: nan
+    xgboost__monotone_constraints: None
+    xgboost__multi_strategy: None
+    xgboost__n_estimators: 500
+    xgboost__n_jobs: None
+    xgboost__num_parallel_tree: None
+    xgboost__objective: reg:squarederror
+    xgboost__random_state: 42
+    xgboost__reg_alpha: None
+    xgboost__reg_lambda: None
+    xgboost__sampling_method: None
+    xgboost__scale_pos_weight: None
+    xgboost__subsample: 0.8
+    xgboost__tree_method: None
+    xgboost__validate_parameters: None
+    xgboost__verbosity: 0
+
+--- Model: C7_voting ---
+Type : VotingRegressor
+Repr : VotingRegressor(estimators=[('random_forest',
+                             RandomForestRegressor(n_estimators=200, n_jobs=-1,
+                                                   random_state=42)),
+                            ('xgboost',
+                             XGBRegressor(base_score=None, booster=None,
+                                          callbacks=None,
+                                          colsample_bylevel=None,
+                                          colsample_bynode=None,
+                                          colsample_bytree=0.8, device=None,
+                                          early_stopping_rounds=None,
+                                          enable_categorical=False,
+                                          eval_metric=None, feature_types=None,
+                                          feat...
+                                          interaction_constraints=None,
+                                          learning_rate=0.05, max_bin=None,
+                                          max_cat_threshold=None,
+                                          max_cat_to_onehot=None,
+                                          max_delta_step=None, max_depth=6,
+                                          max_leaves=None,
+                                          min_child_weight=None, missing=nan,
+                                          monotone_constraints=None,
+                                          multi_strategy=None, n_estimators=500,
+                                          n_jobs=None, num_parallel_tree=None, ...)),
+                            ('catboost',
+                             <catboost.core.CatBoostRegressor object at 0x000001E6F51ED400>)])
+
+  Hyperparameters:
+    catboost: <catboost.core.CatBoostRegressor object at 0x000001E6F51ED400>
+    catboost__depth: 6
+    catboost__iterations: 1000
+    catboost__learning_rate: 0.1
+    catboost__loss_function: RMSE
+    catboost__random_state: 42
+    catboost__verbose: False
+    estimators: [('random_forest', RandomForestRegressor(n_estimators=200, n_jobs=-1, random_state=42)), ('xgboost', XGBRegressor(base_score=None, booster=None, callbacks=None,
+             colsample_bylevel=None, colsample_bynode=None,
+             colsample_bytree=0.8, device=None, early_stopping_rounds=None,
+             enable_categorical=False, eval_metric=None, feature_types=None,
+             feature_weights=None, gamma=None, grow_policy=None,
+             importance_type=None, interaction_constraints=None,
+             learning_rate=0.05, max_bin=None, max_cat_threshold=None,
+             max_cat_to_onehot=None, max_delta_step=None, max_depth=6,
+             max_leaves=None, min_child_weight=None, missing=nan,
+             monotone_constraints=None, multi_strategy=None, n_estimators=500,
+             n_jobs=None, num_parallel_tree=None, ...)), ('catboost', <catboost.core.CatBoostRegressor object at 0x000001E6F51ED400>)]
+    n_jobs: None
+    random_forest: RandomForestRegressor(n_estimators=200, n_jobs=-1, random_state=42)
+    random_forest__bootstrap: True
+    random_forest__ccp_alpha: 0.0
+    random_forest__criterion: squared_error
+    random_forest__max_depth: None
+    random_forest__max_features: 1.0
+    random_forest__max_leaf_nodes: None
+    random_forest__max_samples: None
+    random_forest__min_impurity_decrease: 0.0
+    random_forest__min_samples_leaf: 1
+    random_forest__min_samples_split: 2
+    random_forest__min_weight_fraction_leaf: 0.0
+    random_forest__monotonic_cst: None
+    random_forest__n_estimators: 200
+    random_forest__n_jobs: -1
+    random_forest__oob_score: False
+    random_forest__random_state: 42
+    random_forest__verbose: 0
+    random_forest__warm_start: False
+    verbose: False
+    weights: None
+    xgboost: XGBRegressor(base_score=None, booster=None, callbacks=None,
+             colsample_bylevel=None, colsample_bynode=None,
+             colsample_bytree=0.8, device=None, early_stopping_rounds=None,
+             enable_categorical=False, eval_metric=None, feature_types=None,
+             feature_weights=None, gamma=None, grow_policy=None,
+             importance_type=None, interaction_constraints=None,
+             learning_rate=0.05, max_bin=None, max_cat_threshold=None,
+             max_cat_to_onehot=None, max_delta_step=None, max_depth=6,
+             max_leaves=None, min_child_weight=None, missing=nan,
+             monotone_constraints=None, multi_strategy=None, n_estimators=500,
+             n_jobs=None, num_parallel_tree=None, ...)
+    xgboost__base_score: None
+    xgboost__booster: None
+    xgboost__callbacks: None
+    xgboost__colsample_bylevel: None
+    xgboost__colsample_bynode: None
+    xgboost__colsample_bytree: 0.8
+    xgboost__device: None
+    xgboost__early_stopping_rounds: None
+    xgboost__enable_categorical: False
+    xgboost__eval_metric: None
+    xgboost__feature_types: None
+    xgboost__feature_weights: None
+    xgboost__gamma: None
+    xgboost__grow_policy: None
+    xgboost__importance_type: None
+    xgboost__interaction_constraints: None
+    xgboost__learning_rate: 0.05
+    xgboost__max_bin: None
+    xgboost__max_cat_threshold: None
+    xgboost__max_cat_to_onehot: None
+    xgboost__max_delta_step: None
+    xgboost__max_depth: 6
+    xgboost__max_leaves: None
+    xgboost__min_child_weight: None
+    xgboost__missing: nan
+    xgboost__monotone_constraints: None
+    xgboost__multi_strategy: None
+    xgboost__n_estimators: 500
+    xgboost__n_jobs: None
+    xgboost__num_parallel_tree: None
+    xgboost__objective: reg:squarederror
+    xgboost__random_state: 42
+    xgboost__reg_alpha: None
+    xgboost__reg_lambda: None
+    xgboost__sampling_method: None
+    xgboost__scale_pos_weight: None
+    xgboost__subsample: 0.8
+    xgboost__tree_method: None
+    xgboost__validate_parameters: None
+    xgboost__verbosity: 0
+
+======================================================================
+Total model yang di-build: 7
+Keys: C1_random_forest, C2_xgboost, C3_catboost, C4_rf_xgb, C5_rf_catboost, C6_xgb_catboost, C7_voting
+======================================================================
+
+
+======================================================================
+HASIL TRAINING DAN EVALUASI MODEL (C1-C7)
+======================================================================
+
+----------------------------------------------------------------------
+  Dataset: TANAH
+----------------------------------------------------------------------
+  Model                             R²       MAPE                MAE               RMSE
+  -----------------------------------------------------------------------------------
+  C1_random_forest              0.9378     0.0935       9,230,535.82      40,230,948.05
+  C2_xgboost                    0.9509     0.1215       6,814,245.00      35,758,035.90
+  C3_catboost                   0.8937     0.3563       8,910,624.43      52,603,256.02
+  C4_rf_xgb                     0.9460     0.0977       7,839,675.28      37,513,914.99
+  C5_rf_catboost                0.9277     0.2067       7,781,733.06      43,388,066.21
+  C6_xgb_catboost               0.9288     0.2262       7,437,944.75      43,063,702.85
+  C7_voting                     0.9364     0.1720       7,339,522.68      40,706,174.56
+
+  Model Utama (C7_voting) yang disimpan:
+    R²   = 0.9364
+    MAPE = 0.1720
+    MAE  = 7,339,522.68
+    RMSE = 40,706,174.56
+
+----------------------------------------------------------------------
+  Dataset: BANGUNAN
+----------------------------------------------------------------------
+  Model                             R²       MAPE                MAE               RMSE
+  -----------------------------------------------------------------------------------
+  C1_random_forest              0.9154     0.1598       3,488,764.35       5,527,093.58
+  C2_xgboost                    0.9359     0.1346       2,976,883.25       4,810,134.25
+  C3_catboost                   0.9162     0.1326       3,036,057.25       5,499,878.10
+  C4_rf_xgb                     0.9289     0.1414       3,126,227.04       5,066,080.45
+  C5_rf_catboost                0.9234     0.1351       3,031,510.13       5,258,806.99
+  C6_xgb_catboost               0.9301     0.1289       2,889,187.19       5,024,580.89
+  C7_voting                     0.9291     0.1330       2,961,410.40       5,058,894.57
+
+  Model Utama (C7_voting) yang disimpan:
+    R²   = 0.9291
+    MAPE = 0.1330
+    MAE  = 2,961,410.40
+    RMSE = 5,058,894.57
+
+======================================================================
+Training selesai.
+======================================================================

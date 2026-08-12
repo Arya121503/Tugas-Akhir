@@ -39,10 +39,21 @@ def create_app():
     from .routes import main
     from .routes_admin import admin_routes
     from .routes_prediction import prediction_bp
+    from .routes_scraper import scraper_bp
     
     app.register_blueprint(main)
     app.register_blueprint(admin_routes)
     app.register_blueprint(prediction_bp, url_prefix='/prediction')
+    app.register_blueprint(scraper_bp, url_prefix='/scraper')
+
+    # Inisialisasi versi NJOP default jika belum ada
+    with app.app_context():
+        try:
+            from ops.scraper.njop_version_manager import initialize_default_version
+            initialize_default_version()
+            print("[OK] NJOP version registry initialized")
+        except Exception as e:
+            print(f"[WARN] NJOP version init: {e}")
 
     # Initialize DB tables - with better error handling
     with app.app_context():

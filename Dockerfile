@@ -27,7 +27,8 @@ EXPOSE 5000
 # Buat folder yang dibutuhkan saat runtime (jika belum ada dari volume mount)
 RUN mkdir -p /app/data/raw /app/data/datasets/tanah /app/data/datasets/bangunan \
              /app/model/tanah /app/model/bangunan \
-             /app/uploads /app/logs
+             /app/uploads /app/logs /app/data/scraped \
+             /app/app/static/data/njop_versions
 
 # Pastikan entrypoint bisa dieksekusi
 RUN chmod +x /app/docker/entrypoint.sh

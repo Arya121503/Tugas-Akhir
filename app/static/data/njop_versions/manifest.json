@@ -1,0 +1,16 @@
+{
+  "versions": [
+    {
+      "filename": "njop_2017_20260621_155432.json",
+      "perwali_year": 2017,
+      "label": "PERWALI No. 2 Tahun 2017",
+      "uploaded_at": "20260621_155432",
+      "uploaded_by": "system",
+      "is_active": true,
+      "note": "Versi bawaan — data awal",
+      "expires_year": 2020,
+      "is_expired": true
+    }
+  ],
+  "active_version": "njop_2017_20260621_155432.json"
+}

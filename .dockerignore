@@ -39,3 +39,15 @@ airflow/
 
 # catboost training info (tidak dibutuhkan di container)
 catboost_info/
+
+# Data dan model di-mount sebagai volume — tidak perlu masuk image
+# (kurangi build context secara signifikan)
+data/raw/
+data/datasets/
+model/
+uploads/
+logs/
+
+# Scripts dan ops tidak dibutuhkan di runtime container
+scripts/
+ops/__pycache__/

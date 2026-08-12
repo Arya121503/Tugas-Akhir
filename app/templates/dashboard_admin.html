@@ -168,23 +168,9 @@
             <!-- Navigation Tabs -->
             <ul class="nav nav-tabs mb-4" id="predictionTabs" role="tablist">
               <li class="nav-item" role="presentation">
-                <button class="nav-link active" id="land-prediction-tab" data-bs-toggle="tab" 
-                        data-bs-target="#land-prediction" type="button" role="tab" 
-                        aria-controls="land-prediction" aria-selected="true">
-                  <i class="fas fa-map me-2"></i>Prediksi Tanah
-                </button>
-              </li>
-              <li class="nav-item" role="presentation">
-                <button class="nav-link" id="building-prediction-tab" data-bs-toggle="tab" 
-                        data-bs-target="#building-prediction" type="button" role="tab" 
-                        aria-controls="building-prediction" aria-selected="false">
-                  <i class="fas fa-building me-2"></i>Prediksi Bangunan
-                </button>
-              </li>
-              <li class="nav-item" role="presentation">
-                <button class="nav-link" id="model-update-tab" data-bs-toggle="tab" 
+                <button class="nav-link active" id="model-update-tab" data-bs-toggle="tab" 
                         data-bs-target="#model-update" type="button" role="tab" 
-                        aria-controls="model-update" aria-selected="false">
+                        aria-controls="model-update" aria-selected="true">
                   <i class="fas fa-upload me-2"></i>Perbarui Model
                 </button>
               </li>
@@ -195,13 +181,27 @@
                   <i class="fas fa-chart-bar me-2"></i>Model Monitoring
                 </button>
               </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="land-prediction-tab" data-bs-toggle="tab" 
+                        data-bs-target="#land-prediction" type="button" role="tab" 
+                        aria-controls="land-prediction" aria-selected="false">
+                  <i class="fas fa-map me-2"></i>Prediksi Tanah
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="building-prediction-tab" data-bs-toggle="tab" 
+                        data-bs-target="#building-prediction" type="button" role="tab" 
+                        aria-controls="building-prediction" aria-selected="false">
+                  <i class="fas fa-building me-2"></i>Prediksi Bangunan
+                </button>
+              </li>
             </ul>
 
             <!-- Tab Content -->
             <div class="tab-content" id="predictionTabContent">
               
               <!-- Land Prediction Tab -->
-              <div class="tab-pane fade show active" id="land-prediction" role="tabpanel" 
+              <div class="tab-pane fade" id="land-prediction" role="tabpanel" 
                    aria-labelledby="land-prediction-tab">
                 <div class="card shadow-sm border-0">
                   <div class="card-header bg-success text-white">
@@ -487,166 +487,392 @@
               </div>
 
               <!-- Model Update Tab -->
-              <div class="tab-pane fade" id="model-update" role="tabpanel" 
+              <div class="tab-pane fade show active" id="model-update" role="tabpanel" 
                    aria-labelledby="model-update-tab">
                 <div class="card shadow-sm border-0">
-                  <div class="card-header bg-warning text-dark">
-                    <h5 class="mb-0">
-                      <i class="fas fa-upload me-2"></i>Perbarui Model Prediksi
-                    </h5>
-                  </div>
-                  <div class="card-body">
-                    <!-- Model Status -->
-                    <div class="row mb-4">
-                      <div class="col-md-6">
-                        <div class="card border-success">
-                          <div class="card-header bg-success text-white">
-                            <h6 class="mb-0">Status Model Tanah</h6>
-                          </div>
-                          <div class="card-body">
-                            <div id="tanahModelStatus">
-                              <p class="text-muted">Memuat status model...</p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-md-6">
-                        <div class="card border-primary">
-                          <div class="card-header bg-primary text-white">
-                            <h6 class="mb-0">Status Model Bangunan</h6>
-                          </div>
-                          <div class="card-body">
-                            <div id="bangunanModelStatus">
-                              <p class="text-muted">Memuat status model...</p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
 
-                    <!-- Upload Form -->
-                    <form id="modelUpdateForm" enctype="multipart/form-data" novalidate>
-                      <div class="row g-3">
-                        <div class="col-md-6">
-                          <label for="tanah_file" class="form-label">
-                            <i class="fas fa-map me-2"></i>File CSV Data Tanah
-                          </label>
-                          <input type="file" class="form-control" id="tanah_file" name="tanah_file" accept=".csv">
-                          <div class="form-text">
-                            Format CSV harus mengandung kolom: Kecamatan, Njop (Rp/M²), Sertifikat, Sewa Per Bulan (Rp), 
-                            Luas Tanah (M²), Jenis Zona, Aksesibilitas, Tingkat Keamanan, Kepadatan_Penduduk
-                          </div>
-                        </div>
-                        <div class="col-md-6">
-                          <label for="bangunan_file" class="form-label">
-                            <i class="fas fa-building me-2"></i>File CSV Data Bangunan
-                          </label>
-                          <input type="file" class="form-control" id="bangunan_file" name="bangunan_file" accept=".csv">
-                          <div class="form-text">
-                            Format CSV harus mengandung kolom: Kecamatan, Njop (Rp/M²), Sertifikat, Sewa Per Bulan (Rp), 
-                            Luas Tanah (M²), Luas Bangunan (M²), Jumlah Lantai, Jenis Zona, Aksesibilitas, Tingkat Keamanan, Kepadatan_Penduduk
-                          </div>
-                        </div>
+                  <!-- Header: solid dark untuk kontras maksimal -->
+                  <div class="card-header border-0 py-3 px-4" style="background:#1e293b;">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                           style="width:40px;height:40px;background:rgba(255,193,7,.15);">
+                        <i class="fas fa-layer-group text-warning"></i>
                       </div>
-                      
-                      <div class="d-grid gap-2 mt-4">
-                        <button type="submit" class="btn btn-warning btn-lg">
-                          <i class="fas fa-sync-alt me-2"></i>Perbarui Model Prediksi
-                        </button>
-                      </div>
-                    </form>
-
-                    <!-- Dataset Quality Validation -->
-                    <div class="card border-info mt-4">
-                      <div class="card-header bg-info text-white">
-                        <h6 class="mb-0"><i class="fas fa-clipboard-check me-2"></i>Validasi Kualitas Dataset</h6>
-                      </div>
-                      <div class="card-body">
-                        <p class="text-muted small mb-3">
-                          Cek kualitas CSV sebelum upload: kolom hilang, data kosong, outlier harga, kecamatan tidak dikenal.
+                      <div>
+                        <h5 class="mb-0 fw-bold text-white">Manajemen Dataset &amp; Model</h5>
+                        <p class="mb-0 text-white-50" style="font-size:.82rem;">
+                          Kumpulkan data → validasi → latih model prediksi harga sewa
                         </p>
-                        <div class="row g-3">
-                          <div class="col-md-5">
-                            <select class="form-select form-select-sm" id="validateDatasetType">
-                              <option value="tanah">Dataset Tanah</option>
-                              <option value="bangunan">Dataset Bangunan</option>
-                            </select>
-                          </div>
-                          <div class="col-md-5">
-                            <input type="file" class="form-control form-control-sm" id="validateDatasetFile" accept=".csv">
-                          </div>
-                          <div class="col-md-2">
-                            <button type="button" class="btn btn-info btn-sm w-100" id="validateDatasetBtn">
-                              <i class="fas fa-search me-1"></i>Cek
-                            </button>
-                          </div>
-                        </div>
-                        <div id="validationResult" class="mt-3" style="display:none;"></div>
-                      </div>
-                    </div>
-
-                    <!-- Dataset Versioning -->
-                    <div class="card border-secondary mt-4">
-                      <div class="card-header bg-light">
-                        <h6 class="mb-0">Pilih Versi Dataset Untuk Training Ulang</h6>
-                      </div>
-                      <div class="card-body">
-                        <div class="row g-3">
-                          <div class="col-md-6">
-                            <label class="form-label" for="tanahDatasetVersionSelect">Versi Dataset Tanah</label>
-                            <select id="tanahDatasetVersionSelect" class="form-select"></select>
-                            <div id="tanahDatasetVersionsStatus" class="form-text text-muted"></div>
-                            <button type="button" id="setActiveTanahDatasetBtn" class="btn btn-outline-secondary btn-sm mt-2">Aktifkan Versi Tanah</button>
-                          </div>
-                          <div class="col-md-6">
-                            <label class="form-label" for="bangunanDatasetVersionSelect">Versi Dataset Bangunan</label>
-                            <select id="bangunanDatasetVersionSelect" class="form-select"></select>
-                            <div id="bangunanDatasetVersionsStatus" class="form-text text-muted"></div>
-                            <button type="button" id="setActiveBangunanDatasetBtn" class="btn btn-outline-secondary btn-sm mt-2">Aktifkan Versi Bangunan</button>
-                          </div>
-                        </div>
-
-                        <div class="d-grid gap-2 mt-3">
-                          <button type="button" id="retrainModelsBtn" class="btn btn-secondary">Training Ulang Dari Dataset Aktif</button>
-                        </div>
-                        <div id="datasetVersionActionResult" class="form-text mt-2"></div>
-                      </div>
-                    </div>
-                    
-                    <!-- Update Progress -->
-                    <div id="updateProgress" class="mt-4" style="display: none;">
-                      <div class="card border-info">
-                        <div class="card-body">
-                          <h6><i class="fas fa-cog fa-spin me-2"></i>Memproses Model...</h6>
-                          <div class="progress mb-3">
-                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 100%"></div>
-                          </div>
-                          <p class="text-muted mb-0">Harap tunggu, proses training model sedang berlangsung...</p>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <!-- Update Result -->
-                    <div id="updateResult" class="mt-4" style="display: none;">
-                      <div class="alert alert-success">
-                        <h6><i class="fas fa-check-circle me-2"></i>Hasil Update Model</h6>
-                        <div id="updateResultContent"></div>
                       </div>
                     </div>
                   </div>
-                </div>
-              </div>
 
-              <!-- ===== MODEL MONITORING TAB ===== -->
+                  <div class="card-body p-4">
+
+                    <!-- Step indicator -->
+                    <div class="d-flex align-items-center mb-4" style="font-size:.78rem;">
+                      <div class="text-center flex-shrink-0" style="min-width:90px;">
+                        <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center fw-bold mb-1" style="width:30px;height:30px;">1</div>
+                        <div class="text-primary fw-semibold">Kumpulkan</div>
+                      </div>
+                      <div class="flex-grow-1 border-top border-2 mb-3 mx-1" style="border-color:#dee2e6!important;"></div>
+                      <div class="text-center flex-shrink-0" style="min-width:90px;">
+                        <div class="rounded-circle bg-info text-white d-inline-flex align-items-center justify-content-center fw-bold mb-1" style="width:30px;height:30px;">2</div>
+                        <div class="text-info fw-semibold">Validasi</div>
+                      </div>
+                      <div class="flex-grow-1 border-top border-2 mb-3 mx-1" style="border-color:#dee2e6!important;"></div>
+                      <div class="text-center flex-shrink-0" style="min-width:90px;">
+                        <div class="rounded-circle text-dark d-inline-flex align-items-center justify-content-center fw-bold mb-1" style="width:30px;height:30px;background:#ffc107;">3</div>
+                        <div class="fw-semibold" style="color:#b38600;">Training</div>
+                      </div>
+                      <div class="flex-grow-1 border-top border-2 mb-3 mx-1" style="border-color:#dee2e6!important;"></div>
+                      <div class="text-center flex-shrink-0" style="min-width:90px;">
+                        <div class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center fw-bold mb-1" style="width:30px;height:30px;">4</div>
+                        <div class="text-secondary fw-semibold">Versi</div>
+                      </div>
+                    </div>
+
+                    <!-- Accordion -->
+                    <div class="accordion accordion-flush" id="datasetAccordion">
+
+
+                      <!-- STEP 1 -->
+                      <div class="accordion-item border rounded-3 mb-3 shadow-sm overflow-hidden">
+                        <h2 class="accordion-header">
+                          <button class="accordion-button fw-semibold" type="button"
+                                  data-bs-toggle="collapse" data-bs-target="#step1Collect" aria-expanded="true">
+                            <span class="badge bg-primary rounded-circle me-3 d-flex align-items-center justify-content-center" style="width:26px;height:26px;font-size:.75rem;">1</span>
+                            <i class="fas fa-database me-2 text-primary"></i>
+                            Kumpulkan Data Properti
+                            <span class="ms-2 badge bg-primary bg-opacity-10 text-primary border border-primary" style="font-size:.68rem;font-weight:500;">Scraping &amp; CSV Manual</span>
+                          </button>
+                        </h2>
+                        <div id="step1Collect" class="accordion-collapse collapse show">
+                          <div class="accordion-body bg-white">
+                            <ul class="nav nav-pills gap-2 mb-4" role="tablist">
+                              <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#pane-scrape" type="button"><i class="fas fa-spider me-2"></i>Web Scraping</button></li>
+                              <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-manual" type="button"><i class="fas fa-file-csv me-2"></i>Upload CSV Manual</button></li>
+                            </ul>
+                            <div class="tab-content">
+                              <!-- Pane Scraping -->
+                              <div class="tab-pane fade show active" id="pane-scrape">
+                                <div class="alert alert-warning border-0 d-flex gap-3 py-2 mb-4 rounded-3">
+                                  <i class="fas fa-shield-alt text-warning mt-1 flex-shrink-0"></i>
+                                  <div class="small"><strong>Disclaimer:</strong> Scraping situs pihak ketiga mungkin melanggar ToS. Admin bertanggung jawab penuh. Rate limit 2–5 detik/request aktif.</div>
+                                </div>
+                                <div class="row g-3 mb-4">
+                                  <div class="col-sm-4">
+                                    <label class="form-label small fw-semibold text-muted text-uppercase" style="letter-spacing:.04em;">Sumber Data</label>
+                                    <select class="form-select" id="scrapeSource"><option value="rumah123">rumah123.com</option></select>
+                                  </div>
+                                  <div class="col-sm-4">
+                                    <label class="form-label small fw-semibold text-muted text-uppercase" style="letter-spacing:.04em;">Tipe Properti</label>
+                                    <select class="form-select" id="scrapeTipe">
+                                      <option value="bangunan">Bangunan</option>
+                                      <option value="tanah">Tanah</option>
+                                    </select>
+                                  </div>
+                                  <div class="col-sm-4">
+                                    <label class="form-label small fw-semibold text-muted text-uppercase" style="letter-spacing:.04em;">Kedalaman</label>
+                                    <select class="form-select" id="scrapeMaxPages">
+                                      <option value="1">1 hal. ≈ 10 listing</option>
+                                      <option value="2" selected>2 hal. ≈ 20 listing</option>
+                                      <option value="3">3 hal. ≈ 30 listing</option>
+                                      <option value="5">5 hal. ≈ 50 listing</option>
+                                    </select>
+                                  </div>
+                                </div>
+                                <div class="mb-4">
+                                  <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-semibold small">Pilih Kecamatan <span class="text-muted fw-normal">(maks 10)</span></span>
+                                    <div class="btn-group btn-group-sm">
+                                      <button type="button" class="btn btn-outline-secondary" id="selectAllKec">Semua</button>
+                                      <button type="button" class="btn btn-outline-secondary" id="deselectAllKec">Reset</button>
+                                    </div>
+                                  </div>
+                                  <div class="border rounded-3 p-3 bg-light"><div class="row g-2" id="kecamatanCheckboxes"></div></div>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                  <button type="button" class="btn btn-primary px-4" id="startScrapeBtn"><i class="fas fa-spider me-2"></i>Mulai Scraping</button>
+                                  <span class="text-muted small">NJOP akan otomatis diisi berdasarkan kecamatan.</span>
+                                </div>
+                                <div id="scrapeProgress" class="mt-3" style="display:none;">
+                                  <div class="d-flex justify-content-between mb-1"><small class="text-muted" id="scrapeProgressMsg">Memulai...</small></div>
+                                  <div class="progress rounded-pill" style="height:6px;"><div id="scrapeProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width:0%"></div></div>
+                                </div>
+                                <div id="scrapeResult" class="mt-3" style="display:none;"><div id="scrapeResultContent"></div></div>
+                              </div>
+                              <!-- Pane Manual — arahkan ke Step 3 -->
+                              <div class="tab-pane fade" id="pane-manual">
+                                <div class="alert alert-info d-flex gap-3 border-0 rounded-3 py-3">
+                                  <i class="fas fa-arrow-down-circle text-info fs-4 flex-shrink-0 mt-1"></i>
+                                  <div>
+                                    <div class="fw-semibold mb-1">Upload CSV Manual tersedia di Step 3</div>
+                                    <div class="small text-muted">
+                                      Siapkan file CSV Anda, lalu buka <strong>Step 3 — Upload &amp; Latih Model</strong> di bawah untuk mengunggah dan memulai training.
+                                    </div>
+                                    <div class="mt-2">
+                                      <div class="small text-muted mb-1">Kolom wajib dataset:</div>
+                                      <div class="d-flex flex-wrap gap-2">
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success" style="font-size:.7rem;">Tanah: Kecamatan, NJOP, Sertifikat, Luas Tanah, Zona, Aksesibilitas, Tingkat Keamanan, Kepadatan, Sewa/Bln</span>
+                                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary" style="font-size:.7rem;">Bangunan: Kecamatan, NJOP, Sertifikat, Luas Tanah, Luas Bangunan, Lantai, Zona, Aksesibilitas, Sewa/Bln</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- STEP 2 -->
+                      <div class="accordion-item border rounded-3 mb-3 shadow-sm overflow-hidden">
+                        <h2 class="accordion-header">
+                          <button class="accordion-button collapsed fw-semibold" type="button"
+                                  data-bs-toggle="collapse" data-bs-target="#step2Validate" aria-expanded="false">
+                            <span class="badge bg-info rounded-circle me-3 d-flex align-items-center justify-content-center" style="width:26px;height:26px;font-size:.75rem;">2</span>
+                            <i class="fas fa-clipboard-check me-2 text-info"></i>
+                            Validasi &amp; Enrich NJOP
+                            <span class="ms-2 badge bg-info bg-opacity-10 text-info border border-info" style="font-size:.68rem;font-weight:500;">Disarankan</span>
+                          </button>
+                        </h2>
+                        <div id="step2Validate" class="accordion-collapse collapse">
+                          <div class="accordion-body bg-white">
+
+                            <!-- Baris atas: Validasi + Enrich -->
+                            <div class="row g-4 mb-4">
+                              <div class="col-lg-6">
+                                <div class="d-flex align-items-center gap-2 mb-2"><i class="fas fa-clipboard-check text-info"></i><span class="fw-semibold small">Cek Kualitas Dataset</span></div>
+                                <p class="text-muted small mb-3">Deteksi kolom hilang, nilai kosong, outlier harga, dan kecamatan tidak dikenal.</p>
+                                <div class="row g-2">
+                                  <div class="col-5"><select class="form-select form-select-sm" id="validateDatasetType"><option value="tanah">Tanah</option><option value="bangunan">Bangunan</option></select></div>
+                                  <div class="col-5"><input type="file" class="form-control form-control-sm" id="validateDatasetFile" accept=".csv"></div>
+                                  <div class="col-2"><button type="button" class="btn btn-info btn-sm w-100 text-white" id="validateDatasetBtn"><i class="fas fa-search"></i></button></div>
+                                </div>
+                                <div id="validationResult" class="mt-3" style="display:none;"></div>
+                              </div>
+                              <div class="col-lg-6">
+                                <div class="d-flex align-items-center gap-2 mb-2"><i class="fas fa-magic text-warning"></i><span class="fw-semibold small">Isi NJOP Otomatis</span></div>
+                                <p class="text-muted small mb-3">Upload CSV tanpa kolom NJOP — sistem mengisi berdasarkan median NJOP kecamatan (PERWALI Surabaya).</p>
+                                <div class="row g-2">
+                                  <div class="col-4"><select class="form-select form-select-sm" id="enrichTipe"><option value="tanah">Tanah</option><option value="bangunan">Bangunan</option></select></div>
+                                  <div class="col-5"><input type="file" class="form-control form-control-sm" id="enrichCsvFile" accept=".csv"></div>
+                                  <div class="col-3"><button type="button" class="btn btn-warning btn-sm w-100" id="enrichNjopBtn"><i class="fas fa-magic me-1"></i>Isi NJOP</button></div>
+                                </div>
+                                <div id="enrichResult" class="mt-3" style="display:none;"></div>
+                                <button type="button" class="btn btn-link btn-sm p-0 text-muted mt-2" id="loadNjopRefBtn">
+                                  <i class="fas fa-table me-1"></i>Lihat referensi NJOP per kecamatan
+                                </button>
+                                <div id="njopReferenceTable" style="display:none;"></div>
+                              </div>
+                            </div>
+
+                            <!-- Divider -->
+                            <hr class="my-2">
+
+                            <!-- Manajemen Versi NJOP -->
+                            <div class="mt-3">
+                              <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                  <i class="fas fa-calendar-check text-primary"></i>
+                                  <span class="fw-semibold small">Manajemen Versi Data NJOP</span>
+                                  <span class="badge bg-light text-muted border" style="font-size:.68rem;">PERWALI Surabaya diperbarui ±3 tahun sekali</span>
+                                </div>
+                              </div>
+
+                              <!-- Peringatan kedaluwarsa -->
+                              <div id="njopExpiryWarning" style="display:none;"></div>
+
+                              <!-- Info versi aktif -->
+                              <div class="border rounded-3 px-3 py-2 bg-light mb-3" id="njopActiveInfo">
+                                <span class="small text-muted">Memuat info versi aktif...</span>
+                              </div>
+
+                              <!-- Riwayat versi -->
+                              <div id="njopVersionList" class="mb-3">
+                                <span class="small text-muted">Memuat daftar versi...</span>
+                              </div>
+                              <div id="njopVersionActionResult" style="display:none;"></div>
+
+                              <!-- Upload versi baru -->
+                              <div class="border rounded-3 p-3 mt-3" style="background:#f8f9ff;">
+                                <div class="d-flex align-items-center gap-2 mb-3">
+                                  <i class="fas fa-upload text-primary"></i>
+                                  <span class="fw-semibold small">Upload Versi NJOP Baru</span>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                  <div class="col-md-3">
+                                    <label class="form-label small text-muted mb-1">Tahun PERWALI</label>
+                                    <input type="number" class="form-control form-control-sm" id="njopVersionYear"
+                                           placeholder="cth: 2024" min="2000" max="2100">
+                                  </div>
+                                  <div class="col-md-5">
+                                    <label class="form-label small text-muted mb-1">Label</label>
+                                    <input type="text" class="form-control form-control-sm" id="njopVersionLabel"
+                                           placeholder="cth: PERWALI No.1 Tahun 2024">
+                                  </div>
+                                  <div class="col-md-4">
+                                    <label class="form-label small text-muted mb-1">File JSON</label>
+                                    <input type="file" class="form-control form-control-sm" id="njopVersionFile" accept=".json">
+                                  </div>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                  <div class="col-md-12">
+                                    <label class="form-label small text-muted mb-1">Catatan <span class="text-muted">(opsional)</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="njopVersionNote"
+                                           placeholder="cth: Sumber dari portal.surabaya.go.id">
+                                  </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                  <button type="button" class="btn btn-primary btn-sm px-4" id="njopUploadVersionBtn">
+                                    <i class="fas fa-upload me-1"></i>Upload &amp; Aktifkan
+                                  </button>
+                                  <span class="text-muted small">Format JSON harus sama dengan struktur PERWALI Surabaya.</span>
+                                </div>
+                              </div>
+                            </div>
+
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- STEP 3: Upload & Training -->
+                      <div class="accordion-item border rounded-3 mb-3 shadow-sm overflow-hidden">
+                        <h2 class="accordion-header">
+                          <button class="accordion-button collapsed fw-semibold" type="button"
+                                  data-bs-toggle="collapse" data-bs-target="#step3Train" aria-expanded="false">
+                            <span class="badge bg-warning text-dark rounded-circle me-3 d-flex align-items-center justify-content-center" style="width:26px;height:26px;font-size:.75rem;">3</span>
+                            <i class="fas fa-rocket me-2 text-warning"></i>
+                            Upload &amp; Latih Model
+                          </button>
+                        </h2>
+                        <div id="step3Train" class="accordion-collapse collapse">
+                          <div class="accordion-body bg-white">
+                            <form id="modelUpdateForm" enctype="multipart/form-data" novalidate>
+                              <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                  <div class="border rounded-3 p-3 h-100">
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                      <div class="rounded-circle bg-success bg-opacity-10 d-flex align-items-center justify-content-center flex-shrink-0" style="width:32px;height:32px;"><i class="fas fa-map text-success"></i></div>
+                                      <div><div class="fw-semibold small">File CSV Tanah</div><div class="text-muted" style="font-size:.7rem;">Kecamatan, NJOP, Sertifikat, Luas, Zona, Aksesibilitas, Tingkat Keamanan, Kepadatan, Sewa/Bln</div></div>
+                                    </div>
+                                    <input type="file" class="form-control form-control-sm" id="tanah_file" name="tanah_file" accept=".csv">
+                                  </div>
+                                </div>
+                                <div class="col-md-6">
+                                  <div class="border rounded-3 p-3 h-100">
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                      <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center flex-shrink-0" style="width:32px;height:32px;"><i class="fas fa-building text-primary"></i></div>
+                                      <div><div class="fw-semibold small">File CSV Bangunan</div><div class="text-muted" style="font-size:.7rem;">Kecamatan, NJOP, Sertifikat, Luas Tanah, Luas Bangunan, Lantai, Zona, Aksesibilitas, Sewa/Bln</div></div>
+                                    </div>
+                                    <input type="file" class="form-control form-control-sm" id="bangunan_file" name="bangunan_file" accept=".csv">
+                                  </div>
+                                </div>
+                              </div>
+                              <button type="submit" class="btn btn-warning px-5 fw-semibold">
+                                <i class="fas fa-rocket me-2"></i>Upload &amp; Mulai Training
+                              </button>
+                            </form>
+
+                            <!-- Progress -->
+                            <div id="updateProgress" class="mt-4" style="display:none;">
+                              <div class="d-flex align-items-center gap-3 p-3 border rounded-3 bg-light">
+                                <div class="spinner-border spinner-border-sm text-warning flex-shrink-0" role="status"></div>
+                                <div>
+                                  <div class="fw-semibold small">Memproses...</div>
+                                  <div class="text-muted small">Harap tunggu, training model sedang berjalan</div>
+                                </div>
+                              </div>
+                            </div>
+                            <!-- Result -->
+                            <div id="updateResult" class="mt-4" style="display:none;">
+                              <div id="updateResultContent"></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- STEP 4: Kelola Versi -->
+                      <div class="accordion-item border rounded-3 shadow-sm overflow-hidden">
+                        <h2 class="accordion-header">
+                          <button class="accordion-button collapsed fw-semibold" type="button"
+                                  data-bs-toggle="collapse" data-bs-target="#step4Version" aria-expanded="false">
+                            <span class="badge bg-secondary rounded-circle me-3 d-flex align-items-center justify-content-center" style="width:26px;height:26px;font-size:.75rem;">4</span>
+                            <i class="fas fa-history me-2 text-secondary"></i>
+                            Kelola Versi Dataset
+                          </button>
+                        </h2>
+                        <div id="step4Version" class="accordion-collapse collapse">
+                          <div class="accordion-body bg-white">
+
+                            <!-- Status model aktif -->
+                            <div class="row g-3 mb-4">
+                              <div class="col-md-6">
+                                <div class="border rounded-3 px-3 py-2 bg-light" id="tanahModelStatus">
+                                  <div class="d-flex align-items-center gap-2">
+                                    <i class="fas fa-circle text-secondary" style="font-size:.55rem;"></i>
+                                    <span class="small text-muted">Status Model Tanah — Memuat...</span>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="col-md-6">
+                                <div class="border rounded-3 px-3 py-2 bg-light" id="bangunanModelStatus">
+                                  <div class="d-flex align-items-center gap-2">
+                                    <i class="fas fa-circle text-secondary" style="font-size:.55rem;"></i>
+                                    <span class="small text-muted">Status Model Bangunan — Memuat...</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="row g-4 mb-4">
+                              <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Versi Dataset Tanah</label>
+                                <select id="tanahDatasetVersionSelect" class="form-select form-select-sm mb-2"></select>
+                                <div id="tanahDatasetVersionsStatus" class="text-muted small mb-2"></div>
+                                <button type="button" id="setActiveTanahDatasetBtn" class="btn btn-outline-success btn-sm">
+                                  <i class="fas fa-check me-1"></i>Aktifkan Versi Ini
+                                </button>
+                              </div>
+                              <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Versi Dataset Bangunan</label>
+                                <select id="bangunanDatasetVersionSelect" class="form-select form-select-sm mb-2"></select>
+                                <div id="bangunanDatasetVersionsStatus" class="text-muted small mb-2"></div>
+                                <button type="button" id="setActiveBangunanDatasetBtn" class="btn btn-outline-primary btn-sm">
+                                  <i class="fas fa-check me-1"></i>Aktifkan Versi Ini
+                                </button>
+                              </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3 flex-wrap">
+                              <button type="button" id="retrainModelsBtn" class="btn btn-secondary px-4">
+                                <i class="fas fa-redo me-2"></i>Training Ulang dari Dataset Aktif
+                              </button>
+                              <span class="text-muted small">Melatih ulang menggunakan versi dataset yang sedang aktif.</span>
+                            </div>
+                            <div id="datasetVersionActionResult" class="mt-2 small"></div>
+                          </div>
+                        </div>
+                      </div>
+
+                    </div><!-- /accordion -->
+                  </div><!-- /card-body -->
+                </div><!-- /card -->
+              </div><!-- /model-update tab-pane -->
               <div class="tab-pane fade" id="model-monitoring" role="tabpanel"
                    aria-labelledby="model-monitoring-tab">
                 <div class="card shadow-sm border-0">
                   <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">
-                      <i class="fas fa-chart-bar me-2"></i>Model Monitoring &amp; Performa
-                    </h5>
-                    <button class="btn btn-sm btn-outline-light" id="refreshMonitoringBtn">
-                      <i class="fas fa-sync-alt me-1"></i>Refresh
+                    <div>
+                      <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-chart-line me-2"></i>Performa Sistem Estimasi Harga Sewa
+                      </h5>
+                      <p class="mb-0 text-white-50 small mt-1">
+                        Laporan akurasi dan keandalan sistem estimasi harga sewa aset Telkom
+                      </p>
+                    </div>
+                    <button class="btn btn-sm btn-outline-light flex-shrink-0" id="refreshMonitoringBtn">
+                      <i class="fas fa-sync-alt me-1"></i>Perbarui
                     </button>
                   </div>
                   <div class="card-body">
@@ -656,18 +882,22 @@
                     </div>
                     <div id="monitoringContent" style="display:none;">
 
-                      <!-- Tanah Model -->
-                      <h6 class="fw-bold mb-3"><i class="fas fa-map text-success me-2"></i>Model Tanah</h6>
+                      <!-- Sistem Estimasi Tanah -->
+                      <h6 class="fw-bold mb-3">
+                        <i class="fas fa-map text-success me-2"></i>Estimasi Harga Sewa Tanah
+                      </h6>
                       <div id="monitoringTanah">
-                        <p class="text-muted">Data tidak tersedia</p>
+                        <p class="text-muted">Memuat data performa...</p>
                       </div>
 
                       <hr class="my-4">
 
-                      <!-- Bangunan Model -->
-                      <h6 class="fw-bold mb-3"><i class="fas fa-building text-primary me-2"></i>Model Bangunan</h6>
+                      <!-- Sistem Estimasi Bangunan -->
+                      <h6 class="fw-bold mb-3">
+                        <i class="fas fa-building text-primary me-2"></i>Estimasi Harga Sewa Bangunan
+                      </h6>
                       <div id="monitoringBangunan">
-                        <p class="text-muted">Data tidak tersedia</p>
+                        <p class="text-muted">Memuat data performa...</p>
                       </div>
 
                     </div>
@@ -3997,10 +4227,16 @@
     <script src="{{ url_for('static', filename='js/prediction-manager.js') }}"></script>
     
     <!-- Model Monitoring Dashboard -->
-    <script src="{{ url_for('static', filename='js/model-monitoring.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/model-monitoring.js') }}?v=20260727b"></script>
 
     <!-- Prediction Features: Confidence Range, Dataset Validation -->
     <script src="{{ url_for('static', filename='js/prediction-features.js') }}"></script>
+
+    <!-- Scraper UI -->
+    <script src="{{ url_for('static', filename='js/scraper-ui.js') }}"></script>
+
+    <!-- NJOP Version Manager -->
+    <script src="{{ url_for('static', filename='js/njop-version-manager.js') }}"></script>
     
     <!-- NJOP Enhancement JavaScript -->
     <script src="{{ url_for('static', filename='js/njop-enhancement-v2.js') }}"></script>

@@ -1,4 +1,4 @@
-Kecamatan,Kamar Tidur,Kamar Mandi,Luas Tanah (m²),Luas Bangunan (m²),Sertifikat,Daya Listrik (watt),Ruang Makan,Ruang Tamu,Kondisi Perabotan,Jumlah Lantai,Hadap,Terjangkau Internet,Lebar Jalan (m),Sumber Air,Hook,Kondisi Properti,Aksesibilitas,NJOP (Rp/m²),Tingkat Keamanan,Sewa per Bulan (Rp),Jenis Zona
+Kecamatan,Kamar Tidur,Kamar Mandi,Luas Tanah (M²),Luas Bangunan (M²),Sertifikat,Daya Listrik (watt),Ruang Makan,Ruang Tamu,Kondisi Perabotan,Jumlah Lantai,Hadap,Terjangkau Internet,Lebar Jalan (m),Sumber Air,Hook,Kondisi Properti,Aksesibilitas,NJOP (Rp/M²),Tingkat Keamanan,Sewa per Bulan (Rp),Jenis Zona
 Asemrowo,12,8,1098,574,AJB,8800,0,4,Furnished,4,Barat,Tidak,4,Air Tanah,Ya,Baru,Dekat Sekolah,378880,10,324000000,Campuran
 Asemrowo,4,8,904,1066,SHM,13200,4,4,Furnished,4,Timur,Tidak,14,Air Tanah,Tidak,Butuh Renovasi,Dekat Sekolah,367146,8,402300000,Komersial
 Asemrowo,10,4,824,836,SHM,13200,2,4,Unfurnished,2,Selatan,Ya,20,Sumur,Tidak,Butuh Renovasi,Dekat Jalan Raya,367410,8,214100000,Perumahan

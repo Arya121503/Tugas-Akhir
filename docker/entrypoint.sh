@@ -5,4 +5,4 @@ echo "[entrypoint] Menjalankan seed admin..."
 python /app/docker/seed_admin.py
 
 echo "[entrypoint] Memulai gunicorn..."
-exec gunicorn -b 0.0.0.0:5000 run:app --workers 2 --threads 4 --timeout 120
+exec gunicorn -b 0.0.0.0:5000 run:app --workers 1 --threads 8 --timeout 120
